@@ -76,6 +76,7 @@ restores ./coreboot with the patch series applied.
       Reset causes: host reset timed out (CPU wedged) -> DRAM state across S3 suspected (D-037).
       Test 6: at wake MEM_SR=1, DRAM_RESET_CTL=1, no power failure; still 0x92. ASUS PMC diff:
       LAN PHY power, SLP widths, GPE map, two undocumented regs (D-037).
-      Next: S3 with a single DIMM (flex-mode dual channel not yet ruled out)
+      One DIMM also failed before (owner). FSP diff: ASUS FSP 7.0.78 lacks DDR4 TCR
+      (Ddr4SkipRefreshEn), on by default in coreboot's 7.0.116 -> disabled (D-038). Next: test 7 (S)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

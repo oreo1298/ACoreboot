@@ -671,6 +671,32 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   None of these is evidently about DRAM retention or FSP-M's S3 path.
 - **FSP:** coreboot uses CoffeeLakeFspBinPkg image revision 0x07007420 (7.0.116.32).
   The ASUS BIOS uses its own Intel reference code.
-- **Not yet isolated:** the owner runs mixed DIMMs (16 GiB in DIMM_A2, 4 GiB in
-  DIMM_B2), an asymmetric (flex-mode) dual channel. Next test: S3 with one DIMM.
+- **DIMMs:** the owner reports the same failure with a single DIMM, before the
+  second one was added. So the mixed 16+4 GiB flex mode is not the cause.
+
+## D-038 FSP version and DDR4 refresh: TCR disabled — M (S3 fix candidate, untested)
+
+- **FSP versions:**
+  - The ASUS image carries FSP 7.0.78.32 (T/M/S, twice, at 0xC20000 and
+    0xD90000; dispatch mode).
+  - coreboot uses CoffeeLakeFspBinPkg 7.0.116.32.
+  - The UPD regions have the same sizes (M 0x5C0, S 0xA82, T 0x82).
+- **Default UPD diff** (ASUS 7.0.78 vs coreboot 7.0.116):
+  - FSP-M: only 5 bytes differ. Ddr4SkipRefreshEn (0x518), RefreshPanicWm
+    (0x51A) and RefreshHpWm (0x51B) are 0 in 7.0.78, i.e. not present, and
+    1/9/8 in 7.0.116. The others are OcLock and LpddrDramOdt.
+  - FSP-S: USB3 HSIO tuning, GT chicken bits, eSPI lock, SerialIo SPI CS and
+    six bytes at 0xA74-0xA79.
+- **Candidate:** Ddr4SkipRefreshEn is "DDR4 Temperature Controlled Refresh". With
+  TCR the DRAM may lower its refresh rate based on its own temperature reading.
+  It concerns exactly the self-refresh state that FSP-M's S3 path depends on.
+  asrock/h370m-itx_ac reports working S3 with the same FSP, so if this is the
+  cause it is DIMM-dependent.
+- **Change (board patch):** `Ddr4SkipRefreshEn = 0` in
+  `mainboard_memory_init_params()`. The watermarks keep their defaults, since 0 is
+  outside their 1-9 range. Normal-rate refresh is the conservative setting.
+- **Next:**
+  - Test 7: variant S.
+  - If S3 still fails: try ASUS's FSP 7.0.78 binaries in a local-only build,
+    never in the patch series. The layout looks compatible.
 

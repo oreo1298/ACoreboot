@@ -1,4 +1,4 @@
-From 42fe932fe8b7eb3f9abc9b2fd5dc1309fb296436 Mon Sep 17 00:00:00 2001
+From 9a428ac33227f2d3d7450d0ed66fb813c520caa8 Mon Sep 17 00:00:00 2001
 From: PRIME B360M-C port <noreply@anthropic.com>
 Date: Fri, 27 Nov 2026 02:45:02 +0000
 Subject: [PATCH 3/3] mb/asus: Add PRIME B360M-C
@@ -27,6 +27,9 @@ The port is based on the vendor firmware (BIOS 3202):
 - HDA verbs and VBT are taken verbatim from the vendor firmware.
 - Memory: SPD addresses 0x50-0x53 as in the FSP defaults used by the
   vendor firmware; RCOMP and DQ settings as on asrock/h370m-itx_ac.
+  DDR4 Temperature Controlled Refresh (Ddr4SkipRefreshEn) is disabled:
+  FSP 7.0.116 enables it by default, while the FSP in the vendor
+  firmware (7.0.78) has no such option.
   SMBIOS type 17 uses the slot names on the board (DIMM_A1 to DIMM_B2).
 - PCIe: the CLKSRC to root port mapping is not known, so every
   reference clock runs free and CLKREQ# is not used.
@@ -64,8 +67,8 @@ Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
  src/mainboard/asus/b360m-c/hda_verb.c        |  47 +++
  src/mainboard/asus/b360m-c/include/gpio.h    |   8 +
  src/mainboard/asus/b360m-c/mainboard.c       |  32 ++
- src/mainboard/asus/b360m-c/romstage.c        |  32 ++
- 19 files changed, 1083 insertions(+)
+ src/mainboard/asus/b360m-c/romstage.c        |  39 +++
+ 19 files changed, 1090 insertions(+)
  create mode 100644 Documentation/mainboard/asus/b360m-c.md
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig.name
@@ -1281,10 +1284,10 @@ index 00000000..159924e6
 +}
 diff --git a/src/mainboard/asus/b360m-c/romstage.c b/src/mainboard/asus/b360m-c/romstage.c
 new file mode 100644
-index 00000000..2792856f
+index 00000000..adbdbd98
 --- /dev/null
 +++ b/src/mainboard/asus/b360m-c/romstage.c
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,39 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +#include <soc/cnl_memcfg_init.h>
@@ -1314,6 +1317,13 @@ index 00000000..2792856f
 +void mainboard_memory_init_params(FSPM_UPD *memupd)
 +{
 +	memupd->FspmConfig.UserBd = BOARD_TYPE_DESKTOP;
++
++	/*
++	 * DDR4 Temperature Controlled Refresh. FSP 7.0.116 enables it by
++	 * default; the FSP in the vendor firmware (7.0.78) has no such option.
++	 * Keep the DRAM refreshing at the normal rate.
++	 */
++	memupd->FspmConfig.Ddr4SkipRefreshEn = 0;
 +
 +	cannonlake_memcfg_init(&memupd->FspmConfig, &baseboard_mem_cfg);
 +}
