@@ -217,7 +217,8 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - `dmidecode -t 17` reports it as Channel-1-DIMM-1, so DIMM_B2 = spd[3] =
     0xA6. The alternative table `{0xA2,0xA0,0xA2,0xA0}` has no 0xA6, so the
     standard table is the one this board needs.
-  - DIMM_A1/A2/B1 = 0xA0/0xA2/0xA4 follow by symmetry and are still to be tested.
+  - DIMM_A2 = 0xA2 (spd[1]) confirmed too: the owner's 16 GiB stick in DIMM_A2.
+  - DIMM_A1/B1 = 0xA0/0xA4 follow by symmetry and are still to be tested.
 - **SMBIOS:** `mainboard.c` names the slots `DIMM_<channel letter><DIMM number + 1>`,
   so type 17 shows DIMM_A1..DIMM_B2 instead of Channel-x-DIMM-y.
 - **Verify:** see BRINGUP.md §5 (one DIMM in each slot alone; `decode-dimms` addresses
@@ -495,8 +496,29 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   00/00/00/00. Their origin and meaning are unknown: coreboot does not write
   LDN 0x0A. asrock/h370m-itx_ac programs this LDN on cold boots only (not on S3
   resume), so the ASUS firmware's values are needed for comparison.
+- **Test 2 (2026-11-30; capture not committed, it contains LAN details):**
+  - Setup: ME enabled (HFSTS1 0x90000245, normal), `--pm-trace`.
+  - The resume still fails, so the disabled ME is not the cause.
+  - The RTC alarm did not fire. pm_trace stores its marker in the RTC date/time,
+    so that is expected.
+  - After the power-button press, the board powered on, then cycled off and on
+    by itself and booted normally: a global reset without any Reset press.
+    GBLRST_CAUSE = 0x00001440/0x00010001, HPR_CAUSE0 0x2, then 0x4.
+  - pm_trace: magic 2:126:4 with no device match. This hints that the kernel
+    never reached device resume, but the marker may also have gone stale.
+- **Owner confirms DIMM_A2:** the 16 GiB stick is in DIMM_A2, which is SPD 0x51
+  (D-016).
+- **Variant S (debug):**
+  - C plus `scripts/debug/s3trace`, built with `scripts/build.sh S`.
+  - During an S3 resume only, it writes coreboot's POST codes to CMOS
+    0x7d-0x7f. CMOS keeps them across the global reset.
+  - `s3-debug.sh` reads them back with `nvramtool -x` and names the last code.
+    0x92 means inside FSP-M; 0xfd means coreboot jumped to the OS waking vector.
+  - The code sits outside the upstream patch series. build.sh installs it in the
+    coreboot tree (site-local/ plus src/s3trace-debug/) for S only, then
+    removes it.
 - **Next tests:**
-  1. ME enabled, `--pm-trace`.
+  1. Variant S with `s3-debug.sh`: where does the wake stop?
   2. The same script under the ASUS firmware: does S3 work there, and what are its
      Super I/O, GPIO and PM register values?
 

@@ -13,6 +13,9 @@
 #   E  C + PCHSTRP0[16]                                      } hardware this bit did
 #      not disable the ME (DECISIONS.md D-028). Built only with HAP_EXPERIMENT=1.
 #      To disable the ME use the me_state CMOS option instead (BRINGUP.md §9).
+#   S  C + S3 resume trace (debug only, never built by default): records the
+#      POST codes of an S3 resume in CMOS 0x7d-0x7f (scripts/debug/s3trace,
+#      installed in the coreboot tree for this build only). BRINGUP.md §10.
 #
 # Every variant produces:
 #   out/<name>.rom              full 16 MiB image (IFD + GbE + ME + BIOS)
@@ -38,6 +41,7 @@ declare -A CFG=(
 	[A]=A_seabios_libgfxinit
 	[B]=B_seabios_fspgop
 	[C]=C_edk2_fspgop
+	[S]=C_edk2_fspgop
 	[D]=none
 	[E]=none
 )
@@ -45,6 +49,7 @@ declare -A NAME=(
 	[A]="${BOARD}_A_seabios_libgfxinit"
 	[B]="${BOARD}_B_seabios_fspgop"
 	[C]="${BOARD}_C_edk2_fspgop"
+	[S]="${BOARD}_S_edk2_fspgop_s3trace_DEBUG"
 	[D]="${BOARD}_D_seabios_libgfxinit_ME_HAP_UNVERIFIED"
 	[E]="${BOARD}_E_edk2_fspgop_ME_HAP_UNVERIFIED"
 )
@@ -55,8 +60,40 @@ declare -A HAPBASE=(
 	[E]=C
 )
 
+# Debug code installed as coreboot/site-local/ for one variant
+declare -A SITELOCAL=(
+	[S]=s3trace
+)
+
 log() { echo "==> $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
+
+SL="$CB/site-local"
+SL_SRC="$CB/src/s3trace-debug"
+SL_MARK=MARKER-b360m-c-s3trace
+
+# Remove the debug files this script installed (also after a failed build).
+remove_sitelocal() {
+	local d
+	for d in "$SL" "$SL_SRC"; do
+		if [ -f "$d/$SL_MARK" ]; then
+			rm -rf "$d"
+		fi
+	done
+}
+trap remove_sitelocal EXIT
+
+# Install scripts/debug/<name>: Makefile.mk as site-local/, the sources under
+# src/ (coreboot builds per-stage objects only for sources under src/).
+install_sitelocal() {	# <name>
+	local src="$TOP/scripts/debug/$1"
+	remove_sitelocal
+	[ ! -e "$SL" ] || die "coreboot/site-local exists and is not ours; move it away first"
+	[ ! -e "$SL_SRC" ] || die "coreboot/src/s3trace-debug exists and is not ours"
+	mkdir -p "$SL" "$SL_SRC"
+	cp "$src/Makefile.mk" "$src/$SL_MARK" "$SL/"
+	cp "$src"/*.c "$src/$SL_MARK" "$SL_SRC/"
+}
 
 [ -d "$CB/.git" ] || die "run scripts/setup.sh first"
 "$TOP/scripts/extract_blobs.sh" >/dev/null
@@ -129,8 +166,8 @@ for v in $VARIANTS; do
 		log "$v: OK -> out/$n.rom"
 		continue
 	fi
-	if [ "$v" = C ] && ! github_reachable; then
-		log "C: GitHub not reachable, skipping EDK2 (see BRINGUP.md, 'Building variant C')"
+	if [ "${CFG[$v]}" = C_edk2_fspgop ] && ! github_reachable; then
+		log "$v: GitHub not reachable, skipping EDK2 (see BRINGUP.md, 'Building variant C')"
 		cat > "$OUT/$n.SKIPPED.txt" <<-EOF
 		Variant C (EDK2 + FSP GOP) was not built: github.com is not reachable from
 		the build host. coreboot's EDK2 payload clones edk2 and its submodules
@@ -138,6 +175,12 @@ for v in $VARIANTS; do
 		with GitHub access:  scripts/setup.sh && scripts/build.sh C
 		EOF
 		continue
+	fi
+	if [ -n "${SITELOCAL[$v]:-}" ]; then
+		install_sitelocal "${SITELOCAL[$v]}"
+	else
+		remove_sitelocal
+		[ ! -e "$SL" ] || log "$v: note: coreboot/site-local exists and is built in"
 	fi
 	obj="$TOP/build/$v"
 	mkdir -p "$obj"
@@ -157,6 +200,7 @@ for v in $VARIANTS; do
 	log "$v: building (log: logs/build-$v.log)"
 	make -C "$CB" obj="$obj" DOTCONFIG="$obj/.config" -j"$JOBS" >> "$TOP/logs/build-$v.log" 2>&1 ||
 		{ tail -30 "$TOP/logs/build-$v.log"; die "$v: build failed"; }
+	remove_sitelocal
 	cp "$obj/coreboot.rom" "$OUT/$n.rom"
 	cp "$obj/.config" "$OUT/$n.config"
 	check_rom "$v" "$OUT/$n.rom"

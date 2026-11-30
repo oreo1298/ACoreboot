@@ -167,6 +167,50 @@ cbmem_logs() {
 	run "$1" cbmem-list "$CBMEM" -l
 }
 
+# CMOS, including the S3 trace bytes 0x7d-0x7f of the debug build (variant S)
+cmos_dump() {
+	[ -n "$NVRAMTOOL" ] && run "$1" cmos "$NVRAMTOOL" -x
+}
+
+# Print "count code stage" (hex) from an nvramtool -x dump.
+s3trace_bytes() {
+	awk -F' [|] ' '$1 ~ /^ *0*70$/ { n = split($2, b, " "); if (n >= 16) print b[14], b[15], b[16] }' \
+		"$1" 2> /dev/null
+}
+
+postcode_name() {
+	grep -i -E "^#define POSTCODE_[A-Z0-9_]+[[:space:]]+0x0*$1([^0-9a-f]|$)" \
+		"$CB/src/commonlib/include/commonlib/console/post_codes.h" 2> /dev/null |
+		awk '{ print $2 }' | paste -sd/ -
+}
+
+s3trace_summary() {	# <cmos dump before> <cmos dump after>
+	local c0 c1 code st _x where
+	read -r c0 _x _x <<< "$(s3trace_bytes "$1")"
+	read -r c1 code st <<< "$(s3trace_bytes "$2")"
+	echo "--- S3 trace (CMOS 0x7d-0x7f; written only by the debug build, variant S)"
+	if [ -z "${c1:-}" ]; then
+		echo "(no CMOS dump)"
+		return
+	fi
+	case $st in
+	01) where=bootblock ;; 02) where=romstage ;; 03) where=postcar ;; 04) where=ramstage ;;
+	*) where="stage $st" ;;
+	esac
+	echo "attempts before: 0x${c0:-??}  after: 0x$c1  last code: 0x$code in $where"
+	if [ "${c0:-}" = "$c1" ]; then
+		echo "=> No new S3 attempt was recorded. Either this is not the S build, or the"
+		echo "   CPU never ran coreboot's code after the wake (or hung before romstage)."
+		return
+	fi
+	echo "=> Last POST code of the wake attempt: 0x$code $(postcode_name "$code") ($where)"
+	case $code in
+	92) echo "   0x92: inside FSP-M (memory init, S3 path)" ;;
+	93) echo "   0x93: inside FSP-S (silicon init)" ;;
+	fd) echo "   0xfd: coreboot jumped to the OS waking vector; the hang is in Linux" ;;
+	esac
+}
+
 coreboot_options() {
 	local v
 	echo "--- coreboot options stored as UEFI variables"
@@ -198,6 +242,7 @@ collect_baseline() {
 	[ -n "$INTELTOOL" ] && run "$d" inteltool-G "$INTELTOOL" -G
 	[ -n "$SUPERIOTOOL" ] && run "$d" superiotool "$SUPERIOTOOL" -dV
 	run_fn "$d" options coreboot_options
+	cmos_dump "$d"
 	run_sh "$d" journal-boots 'journalctl --list-boots --no-pager | tail -n 10'
 	# Earlier boots may hold the failed suspend the owner already saw.
 	run_sh "$d" journal-sleep-earlier 'for b in -1 -2 -3 -4 -5; do echo "=== boot $b"; journalctl -b "$b" --no-pager -o short-monotonic 2>&1 | grep -E -i "PM: |suspend|resume|ACPI: (PM|Waking|Preparing)|sleep" | tail -n 60; done'
@@ -333,6 +378,7 @@ finish_after_reset() {
 	run "$d" dmesg dmesg
 	run_fn "$d" power power_files
 	[ -n "$INTELTOOL" ] && run "$d" inteltool-p "$INTELTOOL" -p
+	cmos_dump "$d"
 
 	echo
 	echo "A few questions (press Enter to skip one):"
@@ -362,6 +408,8 @@ finish_after_reset() {
 		else
 			echo "(no heartbeat log)"
 		fi
+		echo
+		s3trace_summary "$OUT/before/cmos.txt" "$d/cmos.txt"
 		echo
 		firmware_summary "$d/cbmem-console.txt"
 		echo
@@ -474,6 +522,7 @@ say "Back from suspend; recording the state after resume"
 run_fn "$d" power power_files
 run "$d" lspci lspci -nnvvv
 [ -n "$INTELTOOL" ] && run "$d" inteltool-p "$INTELTOOL" -p
+cmos_dump "$d"
 sleep 3
 kill "$HB_PID" 2> /dev/null
 [ -n "$MODE" ] && [ "$MODE" != "$OLD_MODE" ] && echo "$OLD_MODE" > /sys/power/mem_sleep
@@ -491,6 +540,8 @@ kill "$HB_PID" 2> /dev/null
 	echo
 	echo "--- kernel suspend/resume messages"
 	grep -E -i 'PM: |ACPI: (PM|Waking|Preparing)|failed|error' "$d/dmesg.txt" | tail -n 60
+	echo
+	s3trace_summary "$OUT/before/cmos.txt" "$d/cmos.txt"
 	echo
 	firmware_summary "$d/cbmem-console.txt"
 } > "$OUT/summary.txt" 2>&1

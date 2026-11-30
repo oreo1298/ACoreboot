@@ -58,6 +58,7 @@ packages with apt or pacman.
 | A | SeaBIOS | libgfxinit (HDMI, DP) | legacy boot |
 | B | SeaBIOS | FSP GOP (HDMI, DP, VGA) | legacy boot with VGA |
 | C | EDK2 (UEFI) | FSP GOP (HDMI, DP, VGA) | UEFI boot, **tested** |
+| S | as C | as C | debug only: C plus an S3-resume trace (BRINGUP.md §10) |
 
 - **To disable the Intel ME** (verified on the board):
   - C: setup menu, Device Manager > Platform Setup Menu > Intel Management Engine.

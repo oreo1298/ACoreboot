@@ -402,6 +402,19 @@ Options:
 - `--no-suspend` only records the state, for example under the ASUS firmware for
   comparison.
 
+**Debug build S: where does the wake stop?**
+Variant S is C plus a trace: during an S3 wake only, it writes each coreboot
+progress (POST) code to three CMOS bytes, which survive the power cycle that
+follows a hang.
+1. Flash it (BIOS region only):
+   ```bash
+   sudo flashrom -p ch341a_spi --ifd -i bios -w out/asus_prime-b360m-c_S_edk2_fspgop_s3trace_DEBUG.rom
+   ```
+2. Run `sudo scripts/s3-debug.sh` without `--pm-trace`: pm_trace breaks the RTC
+   wake.
+3. The summary's "S3 trace" section names the last code reached. S is for
+   debugging only: go back to C afterwards.
+
 **Control test under the ASUS firmware.**
 1. Turn the ME back on first: in C's setup menu, set Intel Management Engine to
    Enabled, then boot once.

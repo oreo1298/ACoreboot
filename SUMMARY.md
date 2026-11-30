@@ -86,7 +86,7 @@ each value with its source and confidence.
 | Serial console COM1 0x3F8 115200 8N1 from bootblock | implemented, unverified | Super I/O identified from vendor SMBIOS + DSDT; pin-mux writes replayed from vendor PEI |
 | POST codes port 0x80 (LPC_DEBUG header) | implemented | coreboot default |
 | GPIO (all 228 pads) | from vendor GPIO table, unverified | board PEIM table, applied in bootblock |
-| DDR4, 4 slots | **1 DIMM works in DIMM_B2** (SPD 0x53, confirmed); DIMM_A1/A2/B1 unverified | SPD 0x50-0x53 = standard layout and vendor config-block default (runtime vendor policy unknown); RCOMP from asrock/h370m (reference) |
+| DDR4, 4 slots | **DIMM_A2 + DIMM_B2 work** (16 + 4 GiB, SPD 0x51/0x53 confirmed); DIMM_A1/B1 unverified | SPD 0x50-0x53 = standard layout and vendor config-block default (runtime vendor policy unknown); RCOMP from asrock/h370m (reference) |
 | HDMI, DP1, DP2 | **HDMI works** (FSP GOP + i915); DP and libgfxinit unverified | DDI map from vendor VBT |
 | VGA (D-Sub via DP→VGA on DDI E) | FSP GOP only (B/C); DDI E lanes fixed for i915; unverified | VBT; libgfxinit cannot drive it on this GPU generation |
 | SATA ×6, M.2 (RP9, RP21) | **NVMe x4 works in M.2_1 (RP9)**; AHCI 6 ports up; disks/SATA-M.2 unverified | hardware lspci |
