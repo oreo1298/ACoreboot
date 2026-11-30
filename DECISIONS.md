@@ -471,3 +471,32 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   Disabled on that first boot.
 - **Not yet verified on hardware.**
 
+## D-035 S3 resume fails — investigation (open)
+
+- **Capture:** `board-data/dumps/coreboot/2026-11-30-s3-test1/`, from
+  `scripts/s3-debug.sh` on variant C with the CFR build, ME soft-disabled, and
+  2 DIMMs (16 GiB DIMM_A2 + 4 GiB DIMM_B2).
+- **Facts:**
+  - S3 entry works: `mem_sleep` = deep, and fans and power LED go off.
+  - The RTC alarm powers the board back on (fans spin).
+  - Linux never ran again: the heartbeat file has no line after the suspend.
+  - Reset did not bring the board back. On the next boot GEN_PMCON_A had
+    GBL_RST_STS set (GBLRST_CAUSE0 = 0x1000, HPR_CAUSE0 = 0x4).
+  - The 300-series PCH datasheet (vol. 1, 337347-009, ch. 27, "Causes of Host
+    and Global Resets") says a host reset that the processor does not acknowledge
+    turns into a global reset with power cycle after 4 s. So the CPU was hung, or
+    not running, when Reset was pressed.
+  - That global reset cleared RAM, so the firmware log of the wake attempt is lost.
+- **Not yet known:**
+  - Whether the hang is in coreboot/FSP (S3 path) or in the early kernel resume.
+  - The meaning of GBLRST_CAUSE0 bit 12 and HPR_CAUSE0 bit 2: the register volume
+    of the datasheet was not available.
+- **Super I/O ACPI LDN (0x0A):** E3/E7/EC/F3 read 14/11/80/40 against defaults
+  00/00/00/00. Their origin and meaning are unknown: coreboot does not write
+  LDN 0x0A. asrock/h370m-itx_ac programs this LDN on cold boots only (not on S3
+  resume), so the ASUS firmware's values are needed for comparison.
+- **Next tests:**
+  1. ME enabled, `--pm-trace`.
+  2. The same script under the ASUS firmware: does S3 work there, and what are its
+     Super I/O, GPIO and PM register values?
+

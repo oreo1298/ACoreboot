@@ -389,10 +389,10 @@ sudo scripts/s3-debug.sh
    I/O configuration, ACPI tables, kernel logs), then suspends. The RTC alarm
    wakes the board after 30 s. If it doesn't, press the power button briefly.
 2. If the board comes back, the script finishes on its own.
-3. If it stays dark for a minute, press the case **Reset** button. Don't hold the
-   power button: that clears the firmware log of the failed wake. Once Linux is
-   back, run the same command again. It finishes the test and asks a few
-   questions.
+3. If it stays dark for a minute, press the case **Reset** button once and wait up
+   to two minutes. If the CPU is hung, the chipset turns the reset into a full
+   power cycle after 4 s, and the board then boots by itself. Once Linux is back,
+   run the same command again. It finishes the test and asks a few questions.
 
 It ends with `s3-debug-<time>.tar.gz` in the checkout.
 
@@ -401,3 +401,16 @@ Options:
 - `--pm-trace` records the last device Linux resumed.
 - `--no-suspend` only records the state, for example under the ASUS firmware for
   comparison.
+
+**Control test under the ASUS firmware.**
+1. Turn the ME back on first: in C's setup menu, set Intel Management Engine to
+   Enabled, then boot once.
+2. Cut the full image out of the capsule, then flash only its BIOS region:
+   ```bash
+   tail -c +2049 board-data/vendor/PRIME-B360M-C-ASUS-3202.CAP > asus-3202.bin
+   ```
+   ```bash
+   sudo flashrom -p ch341a_spi --ifd -i bios -w asus-3202.bin
+   ```
+3. Boot Linux and run `sudo scripts/s3-debug.sh`.
+4. Flash C back the same way, with `out/asus_prime-b360m-c_C_edk2_fspgop.rom`.

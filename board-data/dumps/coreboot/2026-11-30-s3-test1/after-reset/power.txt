@@ -1,0 +1,53 @@
+$ power_files
+/sys/power/state: freeze mem disk 
+/sys/power/mem_sleep: s2idle [deep] 
+/sys/power/disk: [platform] shutdown reboot suspend test_resume 
+/sys/power/pm_async: 1 
+/sys/power/pm_wakeup_irq: 
+/sys/power/pm_trace: 0 
+/sys/power/pm_trace_dev_match: 
+/sys/power/pm_debug_messages: 0 
+/sys/power/pm_print_times: 0 
+/sys/power/wakeup_count: 0 
+/sys/power/suspend_stats/fail: 0 
+/sys/power/suspend_stats/failed_freeze: 0 
+/sys/power/suspend_stats/failed_prepare: 0 
+/sys/power/suspend_stats/failed_resume: 0 
+/sys/power/suspend_stats/failed_resume_early: 0 
+/sys/power/suspend_stats/failed_resume_noirq: 0 
+/sys/power/suspend_stats/failed_suspend: 0 
+/sys/power/suspend_stats/failed_suspend_late: 0 
+/sys/power/suspend_stats/failed_suspend_noirq: 0 
+/sys/power/suspend_stats/last_failed_dev:  
+/sys/power/suspend_stats/last_failed_errno: 0 
+/sys/power/suspend_stats/last_failed_step:  
+/sys/power/suspend_stats/success: 0 
+
+--- /proc/acpi/wakeup
+Device	S-state	  Status   Sysfs node
+XHCI	  S4	*enabled   pci:0000:00:14.0
+GLAN	  S4	*enabled   pci:0000:00:1f.6
+
+--- wakeup sources with events
+
+--- RTC
+rtc_time	: 16:49:18
+rtc_date	: 2026-11-30
+alrm_time	: 16:46:15
+alrm_date	: 2026-12-01
+alarm_IRQ	: no
+alrm_pending	: no
+update IRQ enabled	: no
+periodic IRQ enabled	: no
+periodic IRQ frequency	: 1024
+max user IRQ frequency	: 64
+24hr		: yes
+periodic_IRQ	: no
+update_IRQ	: no
+HPET_emulated	: no
+BCD		: yes
+DST_enable	: no
+periodic_freq	: 1024
+batt_status	: okay
+wakealarm: 
+[exit 0]

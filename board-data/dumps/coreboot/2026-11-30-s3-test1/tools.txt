@@ -1,0 +1,4 @@
+cbmem:       /home/test/ACoreboot/coreboot/util/cbmem/cbmem
+inteltool:   /home/test/ACoreboot/coreboot/util/inteltool/inteltool
+superiotool: /home/test/ACoreboot/coreboot/util/superiotool/superiotool
+nvramtool:   /home/test/ACoreboot/coreboot/util/nvramtool/nvramtool

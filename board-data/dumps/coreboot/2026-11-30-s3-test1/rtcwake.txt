@@ -1,0 +1,1 @@
+rtcwake: wakeup from "mem" using /dev/rtc0 at Mon Nov 30 16:46:15 2026

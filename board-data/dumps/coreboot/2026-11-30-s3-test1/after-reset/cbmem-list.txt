@@ -1,0 +1,25 @@
+$ /home/test/ACoreboot/coreboot/util/cbmem/cbmem -l
+CBMEM table of contents:
+    NAME                  ID        START     LENGTH  
+ 0. ROMSTG STCK           90357ac4  89ffe8e0  000000a8
+ 1. FSPM VERSION          56505346  89ffe9c0  00000004
+ 2. SMM COMBUFFER         53534d32  89b30000  00010000
+ 3. REFCODE               04efc0de  89b50000  00035000
+ 4. MEM INFO              494d454d  89cea000  000010c8
+ 5. AFTER CAR             c4787a93  89cdd000  0000d000
+ 6. TIME STAMP            54494d45  89cec000  00000910
+ 7. ROMSTAGE              47545352  89ffe9a0  00000004
+ 8. CONSOLE               434f4e53  89cee000  00020000
+ 9. SMBIOS                534d4254  89af8000  00008000
+10. RO MCACHE             524d5346  89ced000  0000038c
+11. RAMSTAGE              9a357a9e  89b85000  00158000
+12. COREBOOT              43425442  89b24000  00008000
+13. ACPI                  41435049  89b00000  00024000
+14. SMM BACKUP            07e9acee  89b40000  00010000
+15. FSP MEMORY            46535052  89d0e000  002f0000
+16. IGD OPREGION          4f444749  89b2c000  00003200
+17. FMAP                  464d4150  89ffea40  00000188
+18. ACPI GNVS             474e5653  89ffe8a0  00000040
+19. POWER STATE           50535454  89ffe9e0  00000044
+20. FSP RUNTIME           52505346  89ffebe0  00000004
+[exit 0]

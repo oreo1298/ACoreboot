@@ -1,0 +1,762 @@
+$ journalctl -b 19f0c704aa4d4eb38fc51f911db24b4d --no-pager -o short-monotonic || journalctl -b -1 --no-pager -o short-monotonic
+[    3.329498] CBTest systemd-journald[308]: Time spent on flushing to /var/log/journal/c0cbac0f6eb54f30b0eac5def2518caa is 8.062ms for 937 entries.
+[    3.329498] CBTest systemd-journald[308]: System Journal (/var/log/journal/c0cbac0f6eb54f30b0eac5def2518caa) is 47.2M, max 50M, 2.7M free.
+[    3.379861] CBTest systemd-journald[308]: Received client request to flush runtime journal.
+[    3.371164] CBTest systemd[1]: Mounted /boot.
+[    3.379969] CBTest kernel: i915 0000:00:02.0: vgaarb: deactivate vga console
+[    3.371454] CBTest systemd[1]: Reached target Local File Systems.
+[    3.371953] CBTest systemd[1]: Listening on Boot Loader Control Service Socket.
+[    3.371962] CBTest systemd-timesyncd[407]: Network configuration changed, trying to establish connection.
+[    3.372450] CBTest systemd[1]: Listening on System Extension Image Management.
+[    3.372451] CBTest systemd-timesyncd[407]: Network configuration changed, trying to establish connection.
+[    3.374564] CBTest systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...
+[    3.375232] CBTest systemd[1]: Starting Set Up Additional Binary Formats...
+[    3.376309] CBTest systemd[1]: Starting Update Boot Loader Random Seed...
+[    3.376855] CBTest systemd[1]: Starting Load JSON user/group Records from Credentials...
+[    3.381012] CBTest kernel: i915 0000:00:02.0: [drm] Finished loading DMC firmware i915/kbl_dmc_ver1_04.bin (v1.4)
+[    3.381255] CBTest systemd[1]: Finished Flush Journal to Persistent Storage.
+[    3.383152] CBTest systemd[1]: Starting Create System Files and Directories...
+[    3.386367] CBTest systemd[1]: proc-sys-fs-binfmt_misc.automount: Got automount request for /proc/sys/fs/binfmt_misc, triggered by 526 (systemd-binfmt)
+[    3.386790] CBTest systemd[1]: Finished Load JSON user/group Records from Credentials.
+[    3.396028] CBTest systemd[1]: Received SIGRTMIN+20 from PID 170 (plymouthd).
+[    3.396404] CBTest systemd[1]: Finished Tell Plymouth To Write Out Runtime Data.
+[    3.401010] CBTest kernel: intel_tcc_cooling: Programmable TCC Offset detected
+[    3.401572] CBTest bootctl[527]: Random seed file /boot/loader/random-seed successfully refreshed (32 bytes).
+[    3.402162] CBTest systemd[1]: Finished Update Boot Loader Random Seed.
+[    3.418788] CBTest systemd-timesyncd[407]: Network configuration changed, trying to establish connection.
+[    3.418820] CBTest systemd-timesyncd[407]: Network configuration changed, trying to establish connection.
+[    3.418838] CBTest systemd-timesyncd[407]: Network configuration changed, trying to establish connection.
+[    3.424581] CBTest systemd[1]: Finished Create System Files and Directories.
+[    3.425374] CBTest systemd[1]: Starting Rebuild Dynamic Linker Cache...
+[    3.425405] CBTest systemd[1]: Initial Setup skipped, unmet condition check ConditionFirstBoot=yes
+[    3.425421] CBTest systemd[1]: First Boot Complete skipped, unmet condition check ConditionFirstBoot=yes
+[    3.425948] CBTest systemd[1]: Starting Rebuild Journal Catalog...
+[    3.425984] CBTest systemd[1]: Save Transient machine-id to Disk skipped, unmet condition check ConditionPathIsMountPoint=/etc/machine-id
+[    3.426491] CBTest systemd[1]: Starting Record System Boot/Shutdown in UTMP...
+[    3.430078] CBTest kernel: intel_rapl_common: Found RAPL domain package
+[    3.430109] CBTest kernel: intel_rapl_common: Found RAPL domain core
+[    3.430118] CBTest kernel: intel_rapl_common: Found RAPL domain uncore
+[    3.430126] CBTest kernel: intel_rapl_common: Found RAPL domain dram
+[    3.439498] CBTest systemd[1]: Finished Record System Boot/Shutdown in UTMP.
+[    3.449150] CBTest systemd[1]: Finished Rebuild Journal Catalog.
+[    3.679238] CBTest systemd[1]: Finished Rebuild Dynamic Linker Cache.
+[    3.679954] CBTest systemd[1]: Starting Update is Completed...
+[    3.690576] CBTest systemd[1]: Finished Update is Completed.
+[    4.206731] CBTest systemd[1]: Mounting Arbitrary Executable File Formats File System...
+[    4.216883] CBTest systemd[1]: Mounted Arbitrary Executable File Formats File System.
+[    4.217313] CBTest systemd[1]: Finished Set Up Additional Binary Formats.
+[    4.217609] CBTest systemd[1]: Reached target System Initialization.
+[    4.217683] CBTest systemd[1]: Started Monitor Timezone Changes to Set Wireless Regulatory Domain.
+[    4.217756] CBTest systemd[1]: Started Refresh existing PGP keys of archlinux-keyring regularly.
+[    4.217804] CBTest systemd[1]: Started Automatically refresh arch / cachyos mirror lists.
+[    4.217872] CBTest systemd[1]: Started Discard unused filesystem blocks once a week.
+[    4.217913] CBTest systemd[1]: Started Daily rotation of log files.
+[    4.217954] CBTest systemd[1]: Started Daily man-db regeneration.
+[    4.217996] CBTest systemd[1]: Started Update the plocate database daily.
+[    4.218050] CBTest systemd[1]: Started Daily verification of password and group files.
+[    4.218117] CBTest systemd[1]: Started Hourly Cleanup of Snapper Snapshots.
+[    4.218140] CBTest systemd[1]: Started Daily Cleanup of Temporary Directories.
+[    4.218163] CBTest systemd[1]: Reached target Path Units.
+[    4.218186] CBTest systemd[1]: Reached target Timer Units.
+[    4.218261] CBTest systemd[1]: Listening on Avahi mDNS/DNS-SD Stack Activation Socket.
+[    4.218328] CBTest systemd[1]: Listening on D-Bus System Message Bus Socket.
+[    4.218450] CBTest systemd[1]: Listening on GnuPG network certificate management daemon for /etc/pacman.d/gnupg.
+[    4.218536] CBTest systemd[1]: Listening on GnuPG cryptographic agent and passphrase cache (access for web browsers) for /etc/pacman.d/gnupg.
+[    4.218617] CBTest systemd[1]: Listening on GnuPG cryptographic agent and passphrase cache (restricted) for /etc/pacman.d/gnupg.
+[    4.218695] CBTest systemd[1]: Listening on GnuPG cryptographic agent (ssh-agent emulation) for /etc/pacman.d/gnupg.
+[    4.218772] CBTest systemd[1]: Listening on GnuPG cryptographic agent and passphrase cache for /etc/pacman.d/gnupg.
+[    4.218847] CBTest systemd[1]: Listening on GnuPG public key management service for /etc/pacman.d/gnupg.
+[    4.219704] CBTest systemd[1]: Listening on Authorization Manager Agent Helper.
+[    4.220370] CBTest systemd[1]: Listening on OpenSSH Server Socket (systemd-ssh-generator, AF_UNIX Local).
+[    4.220454] CBTest systemd[1]: Listening on User Login Management Varlink Socket.
+[    4.220533] CBTest systemd[1]: Listening on Virtual Machine and Container Registration Service Socket.
+[    4.220561] CBTest systemd[1]: Reached target Socket Units.
+[    4.221610] CBTest systemd[1]: Starting D-Bus System Message Bus...
+[    4.221650] CBTest systemd[1]: TPM PCR Barrier (Initialization) skipped, unmet condition check ConditionSecurity=measured-os
+[    4.242832] CBTest systemd[1]: Started D-Bus System Message Bus.
+[    4.242991] CBTest systemd[1]: Reached target Basic System.
+[    4.244108] CBTest systemd[1]: Started Ananicy-Cpp - ANother Auto NICe daemon in C++.
+[    4.244664] CBTest systemd[1]: Starting Network Manager...
+[    4.245686] CBTest systemd[1]: Starting Avahi mDNS/DNS-SD Stack...
+[    4.252133] CBTest systemd[1]: Starting Intel Linux Energy Optimizer (lpmd) Service...
+[    4.253590] CBTest systemd[1]: Started [limine-snapper-sync.service] automatically synchronizes boot entries with the Snapper snapshot list..
+[    4.255475] CBTest dbus-broker-launch[554]: Ready
+[    4.257249] CBTest systemd[1]: Starting User Login Management...
+[    4.257283] CBTest systemd[1]: TPM PCR Barrier (User) skipped, unmet condition check ConditionSecurity=measured-os
+[    4.277229] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_cgroup: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_nice: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_sched: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config cgroup_load: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_oom_score_adj: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_latnice: false
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config log_applied_rule: false
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config type_load: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config rule_load: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config cgroup_realtime_workaround: false
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config check_freq: 15
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_cpuset: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config apply_ionice: true
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config x3d_mode: auto
+[    4.277670] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.514] [info] Config loglevel: info
+[    4.277670] CBTest ananicy-cpp[556]: Ananicy Cpp
+[    4.278416] CBTest intel_lpmd[559]: Looking for config file /etc/intel_lpmd/intel_lpmd_config_F6_M158_T65.xml
+[    4.278425] CBTest intel_lpmd[559]: Looking for config file /etc/intel_lpmd/intel_lpmd_config_F6_M158.xml
+[    4.279807] CBTest systemd[1]: intel_lpmd.service: Deactivated successfully.
+[    4.279982] CBTest systemd[1]: Started Intel Linux Energy Optimizer (lpmd) Service.
+[    4.285259] CBTest avahi-daemon[558]: Found user 'avahi' (UID 969) and group 'avahi' (GID 969).
+[    4.285458] CBTest avahi-daemon[558]: Successfully dropped root privileges.
+[    4.285591] CBTest avahi-daemon[558]: avahi-daemon 0.9-rc5 starting up.
+[    4.287571] CBTest avahi-daemon[558]: Successfully called chroot().
+[    4.287579] CBTest avahi-daemon[558]: Successfully dropped remaining capabilities.
+[    4.287961] CBTest systemd[1]: Started Avahi mDNS/DNS-SD Stack.
+[    4.288096] CBTest avahi-daemon[558]: No service file found in /etc/avahi/services.
+[    4.288136] CBTest avahi-daemon[558]: *** WARNING: Detected another IPv4 mDNS stack running on this host. This makes mDNS unreliable and is thus not recommended. ***
+[    4.288152] CBTest avahi-daemon[558]: *** WARNING: Detected another IPv6 mDNS stack running on this host. This makes mDNS unreliable and is thus not recommended. ***
+[    4.288215] CBTest avahi-daemon[558]: Joining mDNS multicast group on interface lo.IPv6 with address ::1.
+[    4.288223] CBTest avahi-daemon[558]: New relevant interface lo.IPv6 for mDNS.
+[    4.288224] CBTest avahi-daemon[558]: Joining mDNS multicast group on interface lo.IPv4 with address 127.0.0.1.
+[    4.288232] CBTest avahi-daemon[558]: New relevant interface lo.IPv4 for mDNS.
+[    4.288235] CBTest avahi-daemon[558]: Network interface enumeration completed.
+[    4.288240] CBTest avahi-daemon[558]: Registering new address record for ::1 on lo.*.
+[    4.288259] CBTest avahi-daemon[558]: Registering new address record for 127.0.0.1 on lo.IPv4.
+[    4.289077] CBTest systemd-logind[561]: Watching system buttons on /dev/input/event1 (ATEN)
+[    4.289090] CBTest systemd-logind[561]: Watching system buttons on /dev/input/event0 (Power Button)
+[    4.289359] CBTest systemd-logind[561]: New seat seat0.
+[    4.290165] CBTest systemd[1]: Started User Login Management.
+[    4.292609] CBTest NetworkManager[557]: <info>  [1796057035.5299] NetworkManager (version 1.58.1-3) is starting... (boot:19f0c704-aa4d-4eb3-8fc5-1f911db24b4d)
+[    4.292615] CBTest NetworkManager[557]: <info>  [1796057035.5299] Read config: /etc/NetworkManager/NetworkManager.conf, /usr/lib/NetworkManager/conf.d/{20-connectivity.conf,dns.conf}
+[    4.295064] CBTest NetworkManager[557]: <info>  [1796057035.5323] manager[0x55ac189317e0]: monitoring kernel firmware directory '/lib/firmware'.
+[    4.297995] CBTest systemd[1]: Starting Hostname Service...
+[    4.302390] CBTest limine-snapper-watcher[560]: inotifywait is not installed. Falling back to Snapper plugin integration.
+[    4.303347] CBTest systemd[1]: limine-snapper-sync.service: Deactivated successfully.
+[    4.320341] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.557] [info] Starting Ananicy
+[    4.327673] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.564] [warning] cgroup2 at /sys/fs/cgroup/ananicy_test_cgroup2 doesn't have a cpu controller available, skipping
+[    4.327673] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [info] Creating Cgroups...
+[    4.327673] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [warning] Cgroups are not available on this platform (or are not enabled)
+[    4.327726] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [warning] Cgroups are not available on this platform (or are not enabled)
+[    4.327726] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [warning] Cgroups are not available on this platform (or are not enabled)
+[    4.327726] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [info] Finished creating Cgroups...
+[    4.328315] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.565] [info] Doing a full scan
+[    4.332310] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.569] [info] topology: 6 CPUs, 1 LLCs, 1 NUMA nodes, SMT=off, big.LITTLE=no
+[    4.332345] CBTest ananicy-cpp[556]: [2026-11-30 10:43:55.569] [info] Worker initialized with 15818 rules
+[    4.336112] CBTest systemd[1]: Started Hostname Service.
+[    4.337273] CBTest NetworkManager[557]: <info>  [1796057035.5745] hostname: hostname: using hostnamed
+[    4.337325] CBTest NetworkManager[557]: <info>  [1796057035.5746] hostname: static hostname changed from (none) to "CBTest"
+[    4.337484] CBTest NetworkManager[557]: <info>  [1796057035.5748] dns-mgr: init: dns=systemd-resolved rc-manager=symlink, plugin=systemd-resolved
+[    4.341689] CBTest NetworkManager[557]: <info>  [1796057035.5790] manager[0x55ac189317e0]: rfkill: Wi-Fi hardware radio set enabled
+[    4.341757] CBTest NetworkManager[557]: <info>  [1796057035.5790] manager[0x55ac189317e0]: rfkill: WWAN hardware radio set enabled
+[    4.343467] CBTest systemd[1]: Listening on Load/Save RF Kill Switch Status /dev/rfkill Watch.
+[    4.344039] CBTest NetworkManager[557]: <info>  [1796057035.5813] Loaded device plugin: NMAtmManager (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-adsl.so)
+[    4.346446] CBTest NetworkManager[557]: <info>  [1796057035.5837] Loaded device plugin: NMBluezManager (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-bluetooth.so)
+[    4.347278] CBTest NetworkManager[557]: <info>  [1796057035.5845] Loaded device plugin: NMOvsFactory (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-ovs.so)
+[    4.363981] CBTest NetworkManager[557]: <info>  [1796057035.6012] Loaded device plugin: NMTeamFactory (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-team.so)
+[    4.364772] CBTest NetworkManager[557]: <info>  [1796057035.6020] Loaded device plugin: NMWifiFactory (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-wifi.so)
+[    4.365047] CBTest NetworkManager[557]: <info>  [1796057035.6023] Loaded device plugin: NMWwanFactory (/usr/lib/NetworkManager/1.58.1-3/libnm-device-plugin-wwan.so)
+[    4.365246] CBTest NetworkManager[557]: <info>  [1796057035.6025] manager: rfkill: Wi-Fi enabled by radio killswitch; enabled by state file
+[    4.365307] CBTest NetworkManager[557]: <info>  [1796057035.6026] manager: rfkill: WWAN enabled by radio killswitch; enabled by state file
+[    4.365361] CBTest NetworkManager[557]: <info>  [1796057035.6026] manager: Networking is enabled by state file
+[    4.365479] CBTest NetworkManager[557]: <info>  [1796057035.6027] settings: Loaded settings plugin: keyfile (internal)
+[    4.365849] CBTest NetworkManager[557]: <info>  [1796057035.6031] dhcp: init: Using DHCP client 'internal'
+[    4.365957] CBTest NetworkManager[557]: <info>  [1796057035.6032] manager: (lo): new Loopback device (/org/freedesktop/NetworkManager/Devices/1)
+[    4.366828] CBTest NetworkManager[557]: <info>  [1796057035.6041] device (lo): state change: unmanaged -> unavailable (reason 'connection-assumed', managed-type: 'external')
+[    4.366993] CBTest NetworkManager[557]: <info>  [1796057035.6043] device (lo): state change: unavailable -> disconnected (reason 'connection-assumed', managed-type: 'external')
+[    4.367361] CBTest NetworkManager[557]: <info>  [1796057035.6046] device (lo): Activation: starting connection 'lo' (58770de5-3cbb-44c0-84b6-2163b351307a)
+[    4.367734] CBTest NetworkManager[557]: <info>  [1796057035.6050] manager: (eno0): new Ethernet device (/org/freedesktop/NetworkManager/Devices/2)
+[    4.368298] CBTest NetworkManager[557]: <info>  [1796057035.6056] settings: (eno0): created default wired connection 'Wired connection 1'
+[    4.368356] CBTest NetworkManager[557]: <info>  [1796057035.6056] device (eno0): state change: unmanaged -> unavailable (reason 'managed', managed-type: 'external')
+[    4.368702] CBTest systemd[1]: Starting Network Manager Script Dispatcher Service...
+[    4.382737] CBTest systemd[1]: Started Network Manager Script Dispatcher Service.
+[    4.553822] CBTest systemd[1]: Started Network Manager.
+[    4.553831] CBTest NetworkManager[557]: <info>  [1796057035.7911] bus-manager: acquired D-Bus service "org.freedesktop.NetworkManager"
+[    4.554050] CBTest systemd[1]: Reached target Network.
+[    4.554236] CBTest NetworkManager[557]: <info>  [1796057035.7915] ovsdb: disconnected from ovsdb
+[    4.554281] CBTest NetworkManager[557]: <info>  [1796057035.7916] device (lo): state change: disconnected -> prepare (reason 'none', managed-type: 'external')
+[    4.554378] CBTest NetworkManager[557]: <info>  [1796057035.7916] device (lo): state change: prepare -> config (reason 'none', managed-type: 'external')
+[    4.554457] CBTest NetworkManager[557]: <info>  [1796057035.7917] device (lo): state change: config -> ip-config (reason 'none', managed-type: 'external')
+[    4.554728] CBTest NetworkManager[557]: <info>  [1796057035.7920] device (lo): state change: ip-config -> ip-check (reason 'none', managed-type: 'external')
+[    4.554747] CBTest systemd[1]: Starting Permit User Sessions...
+[    4.555349] CBTest NetworkManager[557]: <info>  [1796057035.7926] device (lo): state change: ip-check -> secondaries (reason 'none', managed-type: 'external')
+[    4.555422] CBTest NetworkManager[557]: <info>  [1796057035.7927] device (lo): state change: secondaries -> activated (reason 'none', managed-type: 'external')
+[    4.555622] CBTest NetworkManager[557]: <info>  [1796057035.7929] device (lo): Activation: successful, device activated.
+[    4.574466] CBTest systemd[1]: Finished Permit User Sessions.
+[    4.575363] CBTest systemd[1]: Starting Hold until boot process finishes up...
+[    4.575922] CBTest systemd[1]: Starting Terminate Plymouth Boot Screen...
+[    5.187729] CBTest avahi-daemon[558]: Server startup complete. Host name is CBTest.local. Local service cookie is 651496698.
+[    5.229048] CBTest kernel: i915 0000:00:02.0: [drm] [ENCODER:114:DDI A/PHY A] failed to retrieve link info, disabling eDP
+[    5.229223] CBTest kernel: i915 0000:00:02.0: vgaarb: VGA decodes changed: olddecodes=io+mem,decodes=io:owns=io+mem
+[    5.246040] CBTest kernel: i915 0000:00:02.0: [drm] Registered 3 planes with drm panic
+[    5.252033] CBTest kernel: [drm] Initialized i915 1.6.0 for 0000:00:02.0 on minor 1
+[    5.369068] CBTest kernel: fbcon: i915drmfb (fb0) is primary device
+[    5.369091] CBTest kernel: fbcon: Deferring console take-over
+[    5.369100] CBTest kernel: i915 0000:00:02.0: [drm] fb0: i915drmfb frame buffer device
+[    5.369642] CBTest systemd[1]: Found device /sys/module/i915.
+[    5.369795] CBTest systemd[1]: Reached target DRM module load target.
+[    5.370007] CBTest kernel: snd_hda_intel 0000:00:1f.3: bound 0000:00:02.0 (ops intel_audio_component_bind_ops [i915])
+[    5.416141] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0: autoconfig for ALC887-VD: line_outs=1 (0x14/0x0/0x0/0x0/0x0) type:line
+[    5.416293] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    speaker_outs=1 (0x1a/0x0/0x0/0x0/0x0)
+[    5.416469] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    hp_outs=1 (0x1b/0x0/0x0/0x0/0x0)
+[    5.416564] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    mono: mono_out=0x0
+[    5.416649] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    inputs:
+[    5.416730] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Rear Mic=0x18
+[    5.416904] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Front Mic=0x19
+[    5.416984] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Line=0x15
+[    5.453031] CBTest kernel: input: HDA Intel PCH Rear Mic as /devices/pci0000:00/0000:00:1f.3/sound/card0/input5
+[    5.453061] CBTest kernel: input: HDA Intel PCH Front Mic as /devices/pci0000:00/0000:00:1f.3/sound/card0/input6
+[    5.453070] CBTest kernel: input: HDA Intel PCH Line as /devices/pci0000:00/0000:00:1f.3/sound/card0/input7
+[    5.453085] CBTest kernel: input: HDA Intel PCH Line Out as /devices/pci0000:00/0000:00:1f.3/sound/card0/input8
+[    5.453094] CBTest kernel: input: HDA Intel PCH Front Headphone as /devices/pci0000:00/0000:00:1f.3/sound/card0/input9
+[    5.453101] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input10
+[    5.453109] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input11
+[    5.453117] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input12
+[    5.665873] CBTest systemd[1]: Starting Save/Restore Sound Card State...
+[    5.665901] CBTest systemd[1]: Manage Sound Card State (restore and store) skipped, unmet condition check ConditionPathExists=/etc/alsa/state-daemon.conf
+[    5.678723] CBTest alsactl[633]: Found hardware: "HDA-Intel" "Realtek ALC887-VD" "HDA:10ec0887,104386ca,00100302 HDA:8086280b,80860101,00100000" "0x8086" "0x7270"
+[    5.678723] CBTest alsactl[633]: Hardware is initialized using a generic method
+[    5.681484] CBTest systemd[1]: Finished Save/Restore Sound Card State.
+[    5.681941] CBTest systemd[1]: Reached target Sound Card.
+[    7.311732] CBTest NetworkManager[557]: <info>  [1796057038.5490] device (eno0): carrier: link connected
+[    7.312194] CBTest NetworkManager[557]: <info>  [1796057038.5494] device (eno0): state change: unavailable -> disconnected (reason 'carrier-changed', managed-type: 'full')
+[    7.312677] CBTest kernel: e1000e 0000:00:1f.6 eno0: NIC Link is Up 1000 Mbps Full Duplex, Flow Control: Rx/Tx
+[    7.313105] CBTest NetworkManager[557]: <info>  [1796057038.5504] policy: auto-activating connection 'Wired connection 1' (94b0d62d-f4cd-3cc1-b35b-1e1b4a1b8a24)
+[    7.313857] CBTest NetworkManager[557]: <info>  [1796057038.5511] device (eno0): Activation: starting connection 'Wired connection 1' (94b0d62d-f4cd-3cc1-b35b-1e1b4a1b8a24)
+[    7.314227] CBTest NetworkManager[557]: <info>  [1796057038.5515] device (eno0): state change: disconnected -> prepare (reason 'none', managed-type: 'full')
+[    7.314632] CBTest NetworkManager[557]: <info>  [1796057038.5519] manager: NetworkManager state is now CONNECTING
+[    7.314883] CBTest NetworkManager[557]: <info>  [1796057038.5521] device (eno0): state change: prepare -> config (reason 'none', managed-type: 'full')
+[    7.316354] CBTest NetworkManager[557]: <info>  [1796057038.5536] device (eno0): state change: config -> ip-config (reason 'none', managed-type: 'full')
+[    7.317318] CBTest NetworkManager[557]: <info>  [1796057038.5546] dhcp4 (eno0): activation: beginning transaction (timeout in 45 seconds)
+[    7.322479] CBTest NetworkManager[557]: <info>  [1796057038.5597] dhcp4 (eno0): state changed new lease, address=10.30.10.102, acd pending
+[    7.509287] CBTest NetworkManager[557]: <info>  [1796057038.7465] dhcp4 (eno0): state changed new lease, address=10.30.10.102
+[    7.510595] CBTest avahi-daemon[558]: Joining mDNS multicast group on interface eno0.IPv4 with address 10.30.10.102.
+[    7.510635] CBTest avahi-daemon[558]: New relevant interface eno0.IPv4 for mDNS.
+[    7.510648] CBTest avahi-daemon[558]: Registering new address record for 10.30.10.102 on eno0.IPv4.
+[    7.512536] CBTest NetworkManager[557]: <info>  [1796057038.7498] policy: set 'Wired connection 1' (eno0) as default for IPv4 routing and DNS
+[    7.514324] CBTest systemd-resolved[386]: eno0: Bus client set default route setting: yes
+[    7.515441] CBTest systemd-resolved[386]: eno0: Bus client set DNS server list to: 10.30.10.1
+[    7.520333] CBTest NetworkManager[557]: <info>  [1796057038.7576] device (eno0): state change: ip-config -> ip-check (reason 'none', managed-type: 'full')
+[    7.523488] CBTest NetworkManager[557]: <info>  [1796057038.7607] device (eno0): state change: ip-check -> secondaries (reason 'none', managed-type: 'full')
+[    7.523809] CBTest NetworkManager[557]: <info>  [1796057038.7611] device (eno0): state change: secondaries -> activated (reason 'none', managed-type: 'full')
+[    7.524433] CBTest NetworkManager[557]: <info>  [1796057038.7617] manager: NetworkManager state is now CONNECTED_SITE
+[    7.524884] CBTest NetworkManager[557]: <info>  [1796057038.7621] device (eno0): Activation: successful, device activated.
+[    7.526268] CBTest NetworkManager[557]: <info>  [1796057038.7635] manager: startup complete
+[    7.711178] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58097 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    7.839855] CBTest systemd[1]: Received SIGRTMIN+21 from PID 170 (plymouthd).
+[    7.848770] CBTest systemd[1]: Finished Hold until boot process finishes up.
+[    7.849288] CBTest NetworkManager[557]: <info>  [1796057039.0865] manager: NetworkManager state is now CONNECTED_GLOBAL
+[    7.850224] CBTest systemd[1]: Finished Terminate Plymouth Boot Screen.
+[    7.852800] CBTest systemd[1]: Reached target Multi-User System.
+[    7.853824] CBTest systemd[1]: Starting Plasma Login Manager...
+[    7.869959] CBTest systemd[1]: Started Plasma Login Manager.
+[    7.870579] CBTest systemd[1]: Reached target Graphical Interface.
+[    7.870735] CBTest systemd[1]: Startup finished in 31.467s (firmware) + 5.286s (loader) + 619ms (kernel) + 1.286s (initrd) + 5.964s (userspace) = 44.624s.
+[    7.958457] CBTest plasmalogin[638]: Initializing...
+[    7.959598] CBTest plasmalogin[638]: Starting...
+[    7.959887] CBTest plasmalogin[638]: Logind interface found
+[    7.960964] CBTest plasmalogin[638]: Adding new display...
+[    7.961032] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58233 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    7.962418] CBTest plasmalogin[638]: Using VT 1
+[    7.963302] CBTest plasmalogin[638]: Display server started.
+[    7.963321] CBTest plasmalogin[638]: Socket server starting...
+[    7.963445] CBTest plasmalogin[638]: Socket server started.
+[    7.963649] CBTest plasmalogin[638]: Greeter starting...
+[    7.991872] CBTest plasmalogin-helper[641]: [PAM] Starting...
+[    7.991888] CBTest plasmalogin-helper[641]: [PAM] Authenticating...
+[    7.991976] CBTest plasmalogin-helper[641]: [PAM] returning.
+[    7.993235] CBTest plasmalogin-helper[641]: pam_unix(plasmalogin-greeter:session): session opened for user plasmalogin(uid=957) by (uid=0)
+[    8.004782] CBTest systemd-logind[561]: New session 'c1' of user 'plasmalogin' with class 'greeter' and type 'wayland'.
+[    8.012125] CBTest systemd[1]: Created slice User Slice of UID 957.
+[    8.013698] CBTest systemd[1]: Starting User Runtime Directory /run/user/957...
+[    8.043708] CBTest systemd[1]: Finished User Runtime Directory /run/user/957.
+[    8.049231] CBTest systemd[1]: Starting User Manager for UID 957...
+[    8.081838] CBTest dbus-broker-launch[554]: Activation request for 'org.freedesktop.home1' failed: The systemd unit 'dbus-org.freedesktop.home1.service' could not be found.
+[    8.085989] CBTest (systemd)[645]: pam_warn(systemd-user:setcred): function=[pam_sm_setcred] flags=0x8002 service=[systemd-user] terminal=[] user=[plasmalogin] ruser=[<unknown>] rhost=[<unknown>]
+[    8.097099] CBTest (systemd)[645]: pam_unix(systemd-user:session): session opened for user plasmalogin(uid=957) by plasmalogin(uid=0)
+[    8.100471] CBTest systemd-logind[561]: New session '1' of user 'plasmalogin' with class 'manager-early' and type 'unspecified'.
+[    8.198234] CBTest systemd[645]: Queued start job for default target Main User Target.
+[    8.205704] CBTest systemd[645]: Created slice User Application Slice.
+[    8.205728] CBTest systemd[645]: Started Run arch-update auto check at boot and then once a day.
+[    8.205745] CBTest systemd[645]: Reached target Paths.
+[    8.205782] CBTest systemd[645]: Reached target Timers.
+[    8.206250] CBTest systemd[645]: Starting D-Bus User Message Bus Socket...
+[    8.206309] CBTest systemd[645]: Listening on GnuPG network certificate management daemon.
+[    8.206365] CBTest systemd[645]: Listening on GnuPG cryptographic agent and passphrase cache (access for web browsers).
+[    8.206407] CBTest systemd[645]: Listening on GnuPG cryptographic agent and passphrase cache (restricted).
+[    8.206444] CBTest systemd[645]: Listening on GnuPG cryptographic agent (ssh-agent emulation).
+[    8.206480] CBTest systemd[645]: Listening on GnuPG cryptographic agent and passphrase cache.
+[    8.206517] CBTest systemd[645]: Listening on GnuPG public key management service.
+[    8.206561] CBTest systemd[645]: Listening on p11-kit server.
+[    8.206605] CBTest systemd[645]: Listening on PipeWire PulseAudio.
+[    8.206653] CBTest systemd[645]: Listening on PipeWire Multimedia System Sockets.
+[    8.207515] CBTest systemd[645]: Listening on Query the User Interactively for a Password.
+[    8.207572] CBTest systemd[645]: Listening on Disk Image Download Service Socket.
+[    8.208150] CBTest systemd[645]: Listening on Journal Log Access Socket.
+[    8.208213] CBTest systemd[645]: Listening on Virtual Machine and Container Registration Service Socket.
+[    8.208936] CBTest systemd[645]: Listening on Simple File System Backed Storage Provider.
+[    8.212058] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58441 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    8.213451] CBTest systemd[645]: Listening on D-Bus User Message Bus Socket.
+[    8.213493] CBTest systemd[645]: Reached target Sockets.
+[    8.213517] CBTest systemd[645]: Reached target Basic System.
+[    8.213540] CBTest systemd[645]: Reached target Main User Target.
+[    8.213556] CBTest systemd[645]: Startup finished in 99ms.
+[    8.213704] CBTest systemd[1]: Started User Manager for UID 957.
+[    8.214388] CBTest systemd[1]: Started Session c1 of User plasmalogin.
+[    8.214851] CBTest plasmalogin-helper[641]: Starting Wayland user session: "/usr/share/plasmalogin/scripts/wayland-session" "/usr/bin/startplasma-login-wayland"
+[    8.215398] CBTest plasmalogin-helper[658]: Jumping to VT 1
+[    8.215435] CBTest plasmalogin-helper[658]: VT mode fixed
+[    8.217375] CBTest plasmalogin[638]: Greeter session started successfully
+[    8.262252] CBTest systemd[1]: Starting Locale Service...
+[    8.306850] CBTest systemd[1]: Started Locale Service.
+[    8.320094] CBTest systemd[645]: Created slice User Core Session Slice.
+[    8.320594] CBTest systemd[645]: Starting D-Bus User Message Bus...
+[    8.334529] CBTest dbus-broker-launch[673]: Service file '/usr/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[    8.335074] CBTest dbus-broker-launch[673]: Service file '/usr/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[    8.335147] CBTest dbus-broker-launch[673]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +31: Eavesdropping is deprecated and ignored
+[    8.335147] CBTest dbus-broker-launch[673]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +33: Eavesdropping is deprecated and ignored
+[    8.335318] CBTest systemd[645]: Started D-Bus User Message Bus.
+[    8.336470] CBTest dbus-broker-launch[673]: Ready
+[    8.342116] CBTest systemd[645]: Created slice User Background Tasks Slice.
+[    8.342733] CBTest systemd[645]: Starting KDE Window Manager (Login Manager Version)...
+[    8.588864] CBTest kwin_wayland[675]: KWIN environment variables: QList("KWIN_USE_OVERLAYS=0")
+[    8.653376] CBTest kwin_wayland[675]: No backend specified, automatically choosing drm
+[    8.654831] CBTest kwin_wayland[675]: Accepting client connections on sockets: QList("wayland-0")
+[    9.232606] CBTest systemd[645]: Started KDE Window Manager (Login Manager Version).
+[    9.233653] CBTest systemd[645]: Started Plasma Login.
+[    9.234262] CBTest systemd[645]: Started Plasma Wallpaper on Login screen.
+[    9.234360] CBTest systemd[645]: Reached target plasma-login-wayland.target.
+[    9.251719] CBTest systemd[1]: Starting Authorization Manager...
+[    9.287098] CBTest polkitd[717]: Started polkitd version 128
+[    9.290063] CBTest systemd[1]: Started Authorization Manager.
+[    9.344221] CBTest avahi-daemon[558]: Joining mDNS multicast group on interface eno0.IPv6 with address fe80::ed75:a3fc:554b:1749.
+[    9.344302] CBTest avahi-daemon[558]: New relevant interface eno0.IPv6 for mDNS.
+[    9.344305] CBTest avahi-daemon[558]: Registering new address record for fe80::ed75:a3fc:554b:1749 on eno0.*.
+[    9.365792] CBTest systemd[645]: Started PipeWire Multimedia Service.
+[    9.366658] CBTest systemd[645]: Started Multimedia Service Session Manager.
+[    9.388867] CBTest systemd[1]: Starting RealtimeKit Scheduling Policy Service...
+[    9.402430] CBTest systemd[1]: Started RealtimeKit Scheduling Policy Service.
+[    9.402986] CBTest rtkit-daemon[742]: Handling system-suspend using logind.
+[    9.404690] CBTest rtkit-daemon[742]: Successfully made thread 732 of process 732 owned by '957' high priority at nice level -11.
+[    9.405908] CBTest rtkit-daemon[742]: Successfully made thread 740 of process 732 owned by '957' RT at priority 20.
+[    9.407307] CBTest rtkit-daemon[742]: Successfully made thread 734 of process 734 owned by '957' high priority at nice level -11.
+[    9.408647] CBTest rtkit-daemon[742]: Successfully made thread 745 of process 734 owned by '957' RT at priority 20.
+[    9.421448] CBTest rtkit-daemon[742]: Successfully made thread 734 of process 734 owned by '957' high priority at nice level -11.
+[    9.423672] CBTest rtkit-daemon[742]: Successfully made thread 757 of process 734 owned by '957' RT at priority 20.
+[    9.527106] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    9.572817] CBTest plasma-login-greeter[715]: TRYING SOCKET "/tmp/plasmalogin--qSejrP"
+[    9.572870] CBTest plasma-login-greeter[715]: Connected to the daemon.
+[    9.572926] CBTest plasmalogin[638]: Message received from greeter: Connect
+[    9.573303] CBTest plasma-login-greeter[715]: Reading session (1) from "/usr/share/wayland-sessions/plasma.desktop"
+[    9.652569] CBTest wireplumber[734]: default: Failed to get percentage from UPower: org.freedesktop.DBus.Error.NameHasNoOwner
+[    9.653359] CBTest wireplumber[734]: spa.bluez5: BlueZ system service is not available
+[    9.656858] CBTest wireplumber[734]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded: No such file or directory
+[    9.656867] CBTest wireplumber[734]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+[    9.749325] CBTest systemd[1]: Starting Daemon for power management...
+[    9.796076] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    9.813526] CBTest systemd[1]: Started Daemon for power management.
+[    9.925886] CBTest plasma-login-greeter[715]: qrc:/qt/qml/org/kde/plasma/login/GreeterState.qml:98: TypeError: Cannot read property 'LoginState' of undefined
+[    9.946754] CBTest plasma-login-greeter[715]: QDBusConnection: name 'org.freedesktop.UPower' had owner '' but we thought it was ':1.27'
+[   10.037315] CBTest kwin_wayland[675]: Input method is trying to show itself but without a context. Aborting.
+[   10.046018] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[   14.393044] CBTest systemd[1]: NetworkManager-dispatcher.service: Deactivated successfully.
+[   33.711838] CBTest systemd-resolved[386]: Clock change detected. Flushing caches.
+[   33.711971] CBTest systemd-timesyncd[407]: Contacted time server 162.159.200.123:123 (time.cloudflare.com).
+[   33.712203] CBTest systemd-timesyncd[407]: Initial clock synchronization to Mon 2026-11-30 10:44:24.404783 CST.
+[   34.380059] CBTest systemd[1]: systemd-hostnamed.service: Deactivated successfully.
+[   37.529138] CBTest kernel: usb 1-10.2: new high-speed USB device number 5 using xhci_hcd
+[   37.716083] CBTest kernel: usb 1-10.2: New USB device found, idVendor=1a40, idProduct=0101, bcdDevice= 1.11
+[   37.716954] CBTest kernel: usb 1-10.2: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+[   37.717545] CBTest kernel: usb 1-10.2: Product: USB 2.0 Hub
+[   37.718038] CBTest kernel: hub 1-10.2:1.0: USB hub found
+[   37.718624] CBTest kernel: hub 1-10.2:1.0: 4 ports detected
+[   39.350448] CBTest systemd[1]: systemd-localed.service: Deactivated successfully.
+[   46.019702] CBTest plasmalogin[638]: Message received from greeter: Login
+[   46.019805] CBTest plasmalogin[638]: start auth user true "/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"
+[   46.020953] CBTest plasmalogin[638]: Session "/usr/share/wayland-sessions/plasma.desktop" selected, command: "/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland" for VT 2 "wayland"
+[   46.037807] CBTest plasmalogin-helper[820]: [PAM] Starting...
+[   46.037814] CBTest plasmalogin-helper[820]: [PAM] Authenticating...
+[   46.058901] CBTest plasmalogin-helper[820]: [PAM] Preparing to converse...
+[   46.058927] CBTest plasmalogin-helper[820]: [PAM] Conversation with 1 messages
+[   46.080403] CBTest plasmalogin-helper[820]: pam_kwallet5(plasmalogin:auth): pam_kwallet5: pam_sm_authenticate
+[   46.080471] CBTest plasmalogin-helper[820]: [PAM] returning.
+[   46.081836] CBTest plasmalogin[638]: Authentication for user  "test"  successful
+[   46.081932] CBTest plasma-login-greeter[715]: Message received from daemon: LoginSucceeded
+[   46.081960] CBTest plasmalogin-helper[820]: pam_kwallet5(plasmalogin:setcred): pam_kwallet5: pam_sm_setcred
+[   46.084380] CBTest plasmalogin-helper[820]: pam_unix(plasmalogin:session): session opened for user test(uid=1000) by test(uid=0)
+[   46.094231] CBTest systemd-logind[561]: New session '2' of user 'test' with class 'user' and type 'wayland'.
+[   46.094905] CBTest systemd[1]: Created slice User Slice of UID 1000.
+[   46.095604] CBTest systemd[1]: Starting User Runtime Directory /run/user/1000...
+[   46.107382] CBTest systemd-user-runtime-dir[824]: Successfully configured disk quota for UID 1000 on /dev/shm to 7.7G
+[   46.108687] CBTest systemd[1]: Finished User Runtime Directory /run/user/1000.
+[   46.109760] CBTest systemd[1]: Starting User Manager for UID 1000...
+[   46.115391] CBTest (systemd)[826]: pam_warn(systemd-user:setcred): function=[pam_sm_setcred] flags=0x8002 service=[systemd-user] terminal=[] user=[test] ruser=[<unknown>] rhost=[<unknown>]
+[   46.117424] CBTest (systemd)[826]: pam_unix(systemd-user:session): session opened for user test(uid=1000) by test(uid=0)
+[   46.118149] CBTest systemd-logind[561]: New session '3' of user 'test' with class 'manager' and type 'unspecified'.
+[   46.178121] CBTest systemd[826]: Queued start job for default target Main User Target.
+[   46.185712] CBTest systemd[826]: Created slice User Application Slice.
+[   46.185741] CBTest systemd[826]: Started Run arch-update auto check at boot and then once a day.
+[   46.185754] CBTest systemd[826]: Reached target Paths.
+[   46.185797] CBTest systemd[826]: Reached target Timers.
+[   46.186287] CBTest systemd[826]: Starting D-Bus User Message Bus Socket...
+[   46.186358] CBTest systemd[826]: Listening on GnuPG network certificate management daemon.
+[   46.186399] CBTest systemd[826]: Listening on GnuPG cryptographic agent and passphrase cache (access for web browsers).
+[   46.186439] CBTest systemd[826]: Listening on GnuPG cryptographic agent and passphrase cache (restricted).
+[   46.186480] CBTest systemd[826]: Listening on GnuPG cryptographic agent (ssh-agent emulation).
+[   46.186519] CBTest systemd[826]: Listening on GnuPG cryptographic agent and passphrase cache.
+[   46.186554] CBTest systemd[826]: Listening on GnuPG public key management service.
+[   46.186598] CBTest systemd[826]: Listening on p11-kit server.
+[   46.186642] CBTest systemd[826]: Listening on PipeWire PulseAudio.
+[   46.186686] CBTest systemd[826]: Listening on PipeWire Multimedia System Sockets.
+[   46.187474] CBTest systemd[826]: Listening on Query the User Interactively for a Password.
+[   46.187532] CBTest systemd[826]: Listening on Disk Image Download Service Socket.
+[   46.188100] CBTest systemd[826]: Listening on Journal Log Access Socket.
+[   46.188164] CBTest systemd[826]: Listening on Virtual Machine and Container Registration Service Socket.
+[   46.189502] CBTest systemd[826]: Listening on Simple File System Backed Storage Provider.
+[   46.193738] CBTest systemd[826]: Listening on D-Bus User Message Bus Socket.
+[   46.193785] CBTest systemd[826]: Reached target Sockets.
+[   46.193812] CBTest systemd[826]: Reached target Basic System.
+[   46.193840] CBTest systemd[826]: Reached target Main User Target.
+[   46.193856] CBTest systemd[826]: Startup finished in 72ms.
+[   46.194010] CBTest systemd[1]: Started User Manager for UID 1000.
+[   46.194719] CBTest systemd[1]: Started Session 2 of User test.
+[   46.195157] CBTest plasmalogin-helper[820]: pam_kwallet5(plasmalogin:session): pam_kwallet5: pam_sm_open_session
+[   46.222185] CBTest plasmalogin-helper[841]: pam_kwallet5: final socket path: /run/user/1000/kwallet5.socket
+[   46.224123] CBTest plasmalogin-helper[820]: Starting Wayland user session: "/usr/share/plasmalogin/scripts/wayland-session" "/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"
+[   46.224649] CBTest plasmalogin-helper[843]: Jumping to VT 2
+[   46.224672] CBTest plasmalogin-helper[843]: VT mode didn't need to be fixed
+[   46.227044] CBTest plasmalogin[638]: Session started true
+[   46.227325] CBTest kwin_wayland[675]: Atomic commit failed: EACCESS
+[   46.229791] CBTest plasma-login-wallpaper[716]: There are no outputs - creating placeholder screen
+[   46.229875] CBTest plasma-login-greeter[715]: There are no outputs - creating placeholder screen
+[   46.238351] CBTest systemd[826]: Reached target Sound Card.
+[   46.238653] CBTest systemd[645]: Reached target Sound Card.
+[   46.297047] CBTest systemd[1]: Starting Locale Service...
+[   46.337096] CBTest systemd[1]: Started Locale Service.
+[   46.344463] CBTest systemd[826]: Created slice User Core Session Slice.
+[   46.344936] CBTest systemd[826]: Starting D-Bus User Message Bus...
+[   46.360738] CBTest dbus-broker-launch[887]: Service file '/usr/share/dbus-1/services/org.kde.dolphin.FileManager1.service' is not named after the D-Bus name 'org.freedesktop.FileManager1'.
+[   46.360789] CBTest dbus-broker-launch[887]: Service file '/usr/share/dbus-1/services/org.kde.plasma.Notifications.service' is not named after the D-Bus name 'org.freedesktop.Notifications'.
+[   46.361018] CBTest dbus-broker-launch[887]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +31: Eavesdropping is deprecated and ignored
+[   46.361018] CBTest dbus-broker-launch[887]: Policy to allow eavesdropping in /usr/share/dbus-1/session.conf +33: Eavesdropping is deprecated and ignored
+[   46.360980] CBTest systemd[826]: Started D-Bus User Message Bus.
+[   46.362355] CBTest dbus-broker-launch[887]: Ready
+[   46.366036] CBTest systemd[826]: Reload requested from client PID 843 ('startplasma-way')...
+[   46.366055] CBTest systemd[826]: Reloading...
+[   46.428332] CBTest systemd[826]: Reloading finished in 62 ms.
+[   46.452571] CBTest systemd[826]: Created slice Slice /app/dbus-:1.2-org.kde.KSplash.
+[   46.453210] CBTest systemd[826]: Started dbus-:1.2-org.kde.KSplash@0.service.
+[   46.462306] CBTest systemd[826]: Created slice User Background Tasks Slice.
+[   46.462972] CBTest systemd[826]: Starting KDE Wayland Compositor...
+[   46.463577] CBTest systemd[826]: Starting User folders update...
+[   46.467953] CBTest systemd[826]: Finished User folders update.
+[   46.468208] CBTest systemd[826]: Reached target Session services which should run early before the graphical session is brought up.
+[   46.474155] CBTest systemd[826]: Started KDE Wayland Compositor.
+[   46.474943] CBTest systemd[826]: Starting KDE Session Management Server...
+[   46.475548] CBTest systemd[826]: Starting Splash screen shown during boot...
+[   46.476217] CBTest systemd[826]: Started Unlock kwallet from pam credentials.
+[   46.477271] CBTest systemd[826]: Starting KDE Daemon 6...
+[   46.489766] CBTest pam_kwallet_init[909]: 2026/11/30 10:44:37 socat[909] W address is opened in read-write mode but only supports read-only
+[   46.504082] CBTest systemd[826]: Started KDE Session Management Server.
+[   46.504844] CBTest systemd[826]: Starting KDE Plasma Workspace...
+[   46.548105] CBTest kwin_wayland[902]: No backend specified, automatically choosing drm
+[   46.943087] CBTest systemd[826]: Started PipeWire Multimedia Service.
+[   46.943818] CBTest systemd[826]: Started Multimedia Service Session Manager.
+[   46.999625] CBTest systemd[826]: Starting KActivityManager Activity manager Service...
+[   47.005296] CBTest systemd[826]: Started KDE Plasma Workspace.
+[   47.044911] CBTest systemd[826]: Started KDE Daemon 6.
+[   47.046182] CBTest systemd[826]: Reached target KDE Plasma Workspace Core.
+[   47.047507] CBTest systemd[826]: Started Proxies GTK DBus menus to a Plasma readable format.
+[   47.049151] CBTest systemd[826]: Started KAccess.
+[   47.056805] CBTest systemd[826]: Starting KDE PolicyKit Authentication Agent...
+[   47.058203] CBTest systemd[826]: Starting Powerdevil...
+[   47.059786] CBTest systemd[826]: Started Handle legacy xembed system tray icons.
+[   47.066150] CBTest systemd[826]: Started KActivityManager Activity manager Service.
+[   47.070748] CBTest systemd[1]: Starting Disk Manager...
+[   47.109745] CBTest org_kde_powerdevil[994]: Starting libddcutil. library built Not set at Not set. stdout_stderr_redirected=true
+[   47.115980] CBTest polkit-kde-authentication-agent-1[993]: New PolkitAgentListener  0x56468644bec0
+[   47.115994] CBTest polkit-kde-authentication-agent-1[993]: Adding new listener  PolkitQt1::Agent::Listener(0x564686412e90) for  0x56468644bec0
+[   47.116041] CBTest polkit-kde-authentication-agent-1[993]: Listener online
+[   47.116387] CBTest systemd[826]: Started KDE PolicyKit Authentication Agent.
+[   47.117009] CBTest kernel: block nvme0n1: No UUID available providing old NGUID
+[   47.120614] CBTest polkit-kde-authentication-agent-1[993]: Authentication agent result: true
+[   47.128197] CBTest wireplumber[961]: spa.bluez5: BlueZ system service is not available
+[   47.131524] CBTest wireplumber[961]: wp-device: SPA handle 'api.libcamera.enum.manager' could not be loaded: No such file or directory
+[   47.131533] CBTest wireplumber[961]: s-monitors-libcamera: PipeWire's libcamera SPA plugin is missing or broken. Some camera types may not be supported.
+[   47.138071] CBTest systemd[1]: Started Disk Manager.
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: The XKEYBOARD keymap compiler (xkbcomp) reports:
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: > Warning:          Unsupported maximum keycode 709, clipping.
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: >                   X11 cannot support keycodes above 255.
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: > Warning:          Virtual modifier Hyper multiply defined
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: >                   Using 0, ignoring 0
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: > Warning:          Virtual modifier ScrollLock multiply defined
+[   47.169460] CBTest kwin_wayland_wrapper[1047]: >                   Using 0, ignoring 0
+[   47.169355] CBTest systemd[826]: Starting Accessibility services bus...
+[   47.170291] CBTest kwin_wayland_wrapper[1047]: Errors from xkbcomp are not fatal to the X server
+[   47.180989] CBTest systemd[826]: Starting User preferences database...
+[   47.181486] CBTest systemd[826]: Started Accessibility services bus.
+[   47.184109] CBTest dbus-broker-launch[1064]: Ready
+[   47.191866] CBTest org_kde_powerdevil[994]: Starting. library built Not set at Not set, library_initialized=false, libopts=|(null)|
+[   47.191889] CBTest org_kde_powerdevil[994]: Initializing libddcutil.  ddcutil version: 3.0.2, shared library: /usr/lib/libddcutil.so.5.6.2
+[   47.191891] CBTest org_kde_powerdevil[994]:                           library built Not set at Not set. stdout_stderr_redirected=true
+[   47.191898] CBTest org_kde_powerdevil[994]: [   994][  0.082107] Options passed from client:
+[   47.191917] CBTest org_kde_powerdevil[994]: [   994][  0.082128] Applying combined libddcutil options:
+[   47.193672] CBTest systemd[826]: Started User preferences database.
+[   47.202250] CBTest org_kde_powerdevil[994]: [   994][  0.092452] (i2c_detect_x37                ) Extra x37 sleep: Sleeping for 100 milliseconds
+[   47.223147] CBTest systemd[826]: Created slice Slice /app/dbus-:1.23-org.a11y.atspi.Registry.
+[   47.224351] CBTest systemd[826]: Started dbus-:1.23-org.a11y.atspi.Registry@0.service.
+[   47.240108] CBTest at-spi2-registryd[1083]: SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+[   47.253127] CBTest kaccess[991]: X server XKB extension major= 1  minor= 0
+[   47.258735] CBTest systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.kameleon.qmk.helper.
+[   47.259620] CBTest systemd[1]: Started dbus-:1.4-org.kde.kameleon.qmk.helper@0.service.
+[   47.282916] CBTest systemd[826]: Started PipeWire PulseAudio.
+[   47.285595] CBTest NetworkManager[557]: <info>  [1796057077.9786] agent-manager: agent[23893614decf76f0,:1.37/org.kde.plasma.networkmanagement/1000]: agent registered
+[   47.285871] CBTest plasmashell[913]: Member visible of the object PlasmaQuick::Dialog overrides a member of the base object. Consider renaming it or adding final or override specifier
+[   47.304120] CBTest org_kde_powerdevil[994]: [   994][  0.194322] (i2c_detect_x37                ) Extra x37 sleep: Sleeping for 100 milliseconds
+[   47.315950] CBTest kded6[907]: Failed to connect to Bolt manager DBus interface: 
+[   47.316025] CBTest kded6[907]: Couldn't connect to Bolt DBus daemon
+[   47.345986] CBTest dbus-broker-launch[554]: Activation request for 'org.freedesktop.ModemManager1' failed: The systemd unit 'dbus-org.freedesktop.ModemManager1.service' could not be found.
+[   47.346427] CBTest kded6[907]: Failed enumerating MM objects: "org.freedesktop.DBus.Error.NameHasNoOwner" 
+                                   "Could not activate remote peer 'org.freedesktop.ModemManager1': activation request failed: unknown unit"
+[   47.358034] CBTest kded6[1134]: xsettingsd: Loaded 16 settings from /home/test/.config/xsettingsd/xsettingsd.conf
+[   47.358034] CBTest kded6[1134]: xsettingsd: Set XFixes client disconnect mode (v6.0)
+[   47.358263] CBTest kded6[1134]: xsettingsd: Created window 0xc00001 on screen 0 with timestamp 47358
+[   47.358263] CBTest kded6[1134]: xsettingsd: Selection _XSETTINGS_S0 is owned by 0x0
+[   47.358263] CBTest kded6[1134]: xsettingsd: Took ownership of selection _XSETTINGS_S0
+[   47.359495] CBTest systemd[826]: Starting Bluetooth OBEX service...
+[   47.360934] CBTest systemd[1]: Bluetooth service skipped, unmet condition check ConditionPathIsDirectory=/sys/class/bluetooth
+[   47.361387] CBTest kded6[907]: PendingCall Error: "Could not activate remote peer 'org.bluez': unit failed"
+[   47.376669] CBTest obexd[1141]: OBEX daemon 5.88
+[   47.377000] CBTest systemd[826]: Started Bluetooth OBEX service.
+[   47.406037] CBTest org_kde_powerdevil[994]: Library initialization complete.
+[   47.406375] CBTest org_kde_powerdevil[994]: [   994][  0.296585] (ddca_start_watch_displays     ) Starting ddca_start_watch_displays()
+[   47.406461] CBTest org_kde_powerdevil[994]: Watching for DPMS state changes unimplemented
+[   47.406382] CBTest org_kde_powerdevil[994]: [   994] Watching for DPMS state changes unimplemented
+[   47.407152] CBTest org_kde_powerdevil[994]: [   994][  0.297359] (dw_start_watch_displays       ) skip_settling_pauses = false
+[   47.409736] CBTest org_kde_powerdevil[994]: [   994][  0.299944] (dw_start_watch_displays       ) Watching for display connection changes, resolved watch mode = Watch_Mode_Udev, poll loop interval = 500 millisec
+[   47.409739] CBTest org_kde_powerdevil[994]: [   994][  0.299951] (dw_start_watch_displays       )                                          initial_stabilization_millisec: 0,  stabilization_poll_millisec: 100
+[   47.409788] CBTest org_kde_powerdevil[994]: [   994][  0.299999] (dw_start_watch_displays       ) libddcutil recheck thread 0x55bef564b6c0 started
+[   47.409812] CBTest org_kde_powerdevil[994]: [   994][  0.300024] (dw_start_watch_displays       ) libddcutil watch thread 0x55bef5624410 started
+[   47.409816] CBTest org_kde_powerdevil[994]: [   994][  0.300029] (ddca_start_watch_displays     ) Done     ddca_start_watch_displays returning OK - OK(0): success
+[   47.409825] CBTest org_kde_powerdevil[994]: [   994][  0.300038] (ddca_get_display_refs         ) Called with include_invalid_displays=false
+[   47.409827] CBTest org_kde_powerdevil[994]: [   994][  0.300040] (ddca_get_display_refs         ) Returning DDCA_Display_Ref list:
+[   47.414338] CBTest systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.discretegpuhelper.
+[   47.415082] CBTest systemd[1]: Started dbus-:1.4-org.kde.powerdevil.discretegpuhelper@0.service.
+[   47.436279] CBTest systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.chargethresholdhelper.
+[   47.437059] CBTest systemd[1]: Started dbus-:1.4-org.kde.powerdevil.chargethresholdhelper@0.service.
+[   47.466453] CBTest systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.powerdevil.backlighthelper.
+[   47.467183] CBTest systemd[1]: Started dbus-:1.4-org.kde.powerdevil.backlighthelper@0.service.
+[   47.483765] CBTest backlighthelper[1156]: no kernel backlight interface found
+[   47.488253] CBTest org_kde_powerdevil[994]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   47.493031] CBTest org_kde_powerdevil[994]: org.kde.powerdevil.backlighthelper.brightness failed -1
+[   47.537585] CBTest systemd[826]: Started Powerdevil.
+[   47.537817] CBTest systemd[826]: Reached target KDE Plasma Workspace.
+[   47.537930] CBTest systemd[826]: Reached target Current graphical user session.
+[   47.538074] CBTest systemd[826]: Reached target plasma-workspace-wayland.target.
+[   47.538961] CBTest systemd[826]: Starting Cachy-Update Systray Applet...
+[   47.539787] CBTest systemd[826]: Starting Limine-snapper-restore notification...
+[   47.540565] CBTest systemd[1]: Starting Power Profiles daemon...
+[   47.540792] CBTest systemd[826]: Starting Limine-snapper-notify...
+[   47.541855] CBTest systemd[826]: Starting KDE Connect...
+[   47.546890] CBTest systemd[826]: Starting Plasma Session Restore...
+[   47.548040] CBTest systemd[826]: Starting KDE Session Restoration...
+[   47.551506] CBTest systemd[826]: Starting KDE Startup Sound...
+[   47.552531] CBTest systemd[826]: Starting Portal service...
+[   47.555032] CBTest systemd[826]: Starting Baloo File Indexer Daemon...
+[   47.555974] CBTest systemd[826]: Started Cachy-Update Systray Applet.
+[   47.556433] CBTest systemd[826]: Started KDE Connect.
+[   47.556894] CBTest systemd[826]: Started Limine-snapper-notify.
+[   47.557301] CBTest systemd[826]: Started Limine-snapper-restore notification.
+[   47.566592] CBTest systemd[826]: Finished KDE Session Restoration.
+[   47.569198] CBTest systemd[826]: Started Plasma Session Restore.
+[   47.569494] CBTest systemd[826]: Reached target Startup of XDG autostart applications.
+[   47.574629] CBTest limine-snapper-restore[1174]: You are not in a snapshot.
+[   47.578184] CBTest org_kde_powerdevil[994]: Handle button events action could not check for screen configuration
+[   47.578672] CBTest systemd[826]: kde-baloo.service: Skipped due to 'exec-condition'.
+[   47.578857] CBTest systemd[826]: Condition check resulted in Baloo File Indexer Daemon being skipped.
+[   47.585215] CBTest systemd[826]: Finished KDE Startup Sound.
+[   47.590718] CBTest org_kde_powerdevil[994]: org.kde.powerdevil.chargethresholdhelper.getthreshold failed "Charge thresholds are not supported by the kernel for this hardware"
+[   47.592950] CBTest systemd[1]: Started Power Profiles daemon.
+[   47.597586] CBTest systemd[826]: Starting sandboxed app permission store...
+[   47.605101] CBTest systemd[826]: Started KDE Partition Manager - Partition Editor.
+[   47.614222] CBTest systemd[826]: Started sandboxed app permission store.
+[   47.619632] CBTest systemd[826]: Starting flatpak document portal service...
+[   47.636346] CBTest systemd[826]: Started flatpak document portal service.
+[   47.639719] CBTest /usr/lib/xdg-desktop-portal[1186]: Choosing gtk.portal for org.freedesktop.impl.portal.Lockdown as a last-resort fallback
+[   47.642742] CBTest systemd[826]: Starting Portal service (GTK/GNOME implementation)...
+[   47.666495] CBTest systemd[1]: Bluetooth service skipped, unmet condition check ConditionPathIsDirectory=/sys/class/bluetooth
+[   47.667426] CBTest kdeconnectd[1177]: Cannot find a compatible running Bluez. Please check the Bluez installation. QtBluetooth requires at least BlueZ version 5.
+[   47.670771] CBTest partitionmanager[1215]: Loaded backend plugin:  "pmsfdiskbackendplugin"
+[   47.682942] CBTest systemd[826]: Created slice Slice /app/dbus-:1.2-org.freedesktop.Notifications.
+[   47.684267] CBTest systemd[826]: Started dbus-:1.2-org.freedesktop.Notifications@0.service.
+[   47.726302] CBTest systemd[826]: Started Portal service (GTK/GNOME implementation).
+[   47.731506] CBTest systemd[826]: Starting Xdg Desktop Portal For KDE...
+[   47.745791] CBTest polkit-kde-authentication-agent-1[993]: Listener adapter polkit_qt_listener_initiate_authentication
+[   47.745803] CBTest polkit-kde-authentication-agent-1[993]: GSimpleAsyncResult: 0x56468641b430
+[   47.745807] CBTest polkit-kde-authentication-agent-1[993]: polkit_qt_listener_initiate_authentication callback for  0x56468644bec0
+[   47.745814] CBTest polkit-kde-authentication-agent-1[993]: Initiating authentication
+[   47.755025] CBTest polkit-kde-authentication-agent-1[993]: Action description has been found
+[   47.809871] CBTest systemd[826]: Started Xdg Desktop Portal For KDE.
+[   47.839206] CBTest systemd[826]: Started Portal service.
+[   47.842992] CBTest kactivitymanagerd[979]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   47.844347] CBTest xembedsniproxy[995]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   47.844555] CBTest gmenudbusmenuproxy[990]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   47.845606] CBTest org_kde_powerdevil[994]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.org_kde_powerdevil'")
+[   47.847321] CBTest kdeconnectd[1177]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.847366] CBTest ksecretd[842]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.847601] CBTest gmenudbusmenuproxy[990]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.gmenudbusmenuproxy'")
+[   47.847894] CBTest xembedsniproxy[995]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.xembedsniproxy'")
+[   47.847935] CBTest partitionmanager[1215]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.847959] CBTest kaccess[991]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.847970] CBTest xdg-desktop-portal-kde[1257]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.848222] CBTest kactivitymanagerd[979]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: App info not found for 'org.kde.ActivityManager'")
+[   47.848262] CBTest org_kde_powerdevil[994]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.848349] CBTest kded6[907]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.869395] CBTest ksplashqml[905]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   47.919440] CBTest polkit-kde-authentication-agent-1[993]: qrc:/qml/QuickAuthDialog.qml:57:5: QML Shortcut: Shortcut: Only binding to one of multiple key bindings associated with 70. Use 'sequences: [ <key> ]' to bind to all of them.
+[   47.934021] CBTest polkit-kde-authentication-agent-1[993]: User:  "unix-user:test"
+[   47.936600] CBTest polkit-kde-authentication-agent-1[993]: Trying again
+[   47.936786] CBTest kwin_wayland[902]: Input method is trying to show itself but without a context. Aborting.
+[   47.936890] CBTest polkit-kde-authentication-agent-1[993]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/993/root")
+[   47.937454] CBTest polkit-kde-authentication-agent-1[993]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Unable to open /proc/993/root")
+[   47.939330] CBTest systemd[1]: Created slice Slice /system/polkit-agent-helper.
+[   47.940770] CBTest systemd[1]: Starting Authorization Manager Agent Helper (PID 993/UID 1000)...
+[   48.001125] CBTest polkit-kde-authentication-agent-1[993]: REQUEST
+[   48.001136] CBTest polkit-kde-authentication-agent-1[993]: Request:  "Password: "  echo:  false
+[   48.330174] CBTest systemd[826]: Finished Splash screen shown during boot.
+[   48.330280] CBTest systemd[826]: plasma-ksplash.service: Consumed 264ms CPU time over 1.854s wall clock time, 123.4M memory peak.
+[   48.367444] CBTest systemd[826]: Started dbus-:1.2-org.kde.KSplash@1.service.
+[   48.417611] CBTest plasmashell[913]: Failed to register with host portal QDBusError("org.freedesktop.portal.Error.Failed", "Could not register app ID: Connection already associated with an application ID")
+[   50.586676] CBTest sh[1173]: ==> Starting the Arch-Update systray applet
+[   50.745429] CBTest polkit-kde-authentication-agent-1[993]: Dialog accepted
+[   50.806928] CBTest polkit-kde-authentication-agent-1[993]: COMPLETED
+[   50.806937] CBTest polkit-kde-authentication-agent-1[993]: Completed:  true
+[   50.806940] CBTest polkit-kde-authentication-agent-1[993]: Finishing obtaining privileges
+[   50.806947] CBTest polkit-kde-authentication-agent-1[993]: Listener adapter polkit_qt_listener_initiate_authentication_finish
+[   50.806953] CBTest polkit-kde-authentication-agent-1[993]: polkit_qt_listener_initiate_authentication_finish callback for  0x56468644bec0
+[   50.807022] CBTest polkit-kde-authentication-agent-1[993]: Finish obtain authorization: true
+[   50.807083] CBTest polkit-kde-authentication-agent-1[993]: Dialog cancelled
+[   50.807087] CBTest polkit-kde-authentication-agent-1[993]: Finishing obtaining privileges
+[   50.807091] CBTest polkit-kde-authentication-agent-1[993]: Finish obtain authorization: true
+[   50.811234] CBTest systemd[1]: Created slice Slice /system/dbus-:1.4-org.kde.kpmcore.helperinterface.
+[   50.812125] CBTest systemd[1]: Started dbus-:1.4-org.kde.kpmcore.helperinterface@0.service.
+[   50.908598] CBTest systemd[1]: polkit-agent-helper@0-8213-993_4293-1000.service: Deactivated successfully.
+[   50.908938] CBTest systemd[1]: Finished Authorization Manager Agent Helper (PID 993/UID 1000).
+[   50.998603] CBTest partitionmanager[1215]: "Using backend plugin: pmsfdiskbackendplugin (1)"
+[   51.000277] CBTest partitionmanager[1215]: "Scanning devices..."
+[   51.024164] CBTest plasmalogin[638]: Greeter stopping...
+[   51.026824] CBTest systemd[645]: Stopped target plasma-login-wayland.target.
+[   51.028862] CBTest systemd[645]: Stopping Plasma Login...
+[   51.029292] CBTest systemd[645]: Stopping Plasma Wallpaper on Login screen...
+[   51.037492] CBTest plasmalogin-helper[641]: [PAM] Closing session
+[   51.037569] CBTest plasmalogin-helper[641]: pam_unix(plasmalogin-greeter:session): session closed for user plasmalogin
+[   51.038409] CBTest plasmalogin-helper[641]: [PAM] Ended.
+[   51.041308] CBTest plasmalogin[638]: Auth: plasmalogin-helper exited successfully
+[   51.041342] CBTest plasmalogin[638]: Greeter stopped. PLASMALOGIN::Auth::HELPER_SUCCESS
+[   51.041367] CBTest systemd[1]: session-c1.scope: Deactivated successfully.
+[   51.043077] CBTest systemd-logind[561]: Session c1 logged out. Waiting for processes to exit.
+[   51.045643] CBTest systemd-logind[561]: Removed session c1.
+[   51.050240] CBTest systemd[645]: Stopped Plasma Login.
+[   51.050380] CBTest systemd[645]: plasma-login.service: Consumed 987ms CPU time over 41.816s wall clock time, 191.6M memory peak.
+[   51.051706] CBTest partitionmanager[1215]: "Device found: WD Blue SN570 250GB"
+[   51.054116] CBTest systemd[645]: Stopped Plasma Wallpaper on Login screen.
+[   51.054222] CBTest systemd[645]: plasma-wallpaper.service: Consumed 710ms CPU time over 41.819s wall clock time, 208.9M memory peak.
+[   51.054821] CBTest systemd[645]: Stopping KDE Window Manager (Login Manager Version)...
+[   51.071667] CBTest partitionmanager[1215]: getting temp failed for  "/dev/nvme0n1" :  No such file or directory
+[   51.071674] CBTest partitionmanager[1215]: getting powered on time failed for  "/dev/nvme0n1" :  No such file or directory
+[   51.071678] CBTest partitionmanager[1215]: getting power cycles failed for  "/dev/nvme0n1" :  No such file or directory
+[   51.071995] CBTest kpmcore_externalcommand[1334]: Error: trying to read data from device not in /dev
+[   51.086928] CBTest systemd[645]: Stopped KDE Window Manager (Login Manager Version).
+[   51.087028] CBTest systemd[645]: plasma-login-kwin_wayland.service: Consumed 1.234s CPU time over 42.744s wall clock time, 578M memory peak.
+[   51.093395] CBTest partitionmanager[1215]: "Partition ‘/dev/nvme0n1p2’ is not properly aligned (last sector: 488,397,095, modulo: 296)."
+[   51.102071] CBTest partitionmanager[1215]: "Device found: zram0"
+[   51.112433] CBTest partitionmanager[1215]: smartctl initialization failed for  "/dev/zram0" :  No such file or directory
+[   51.112533] CBTest partitionmanager[1215]: error during smart output parsing for  "/dev/zram0" :  No such file or directory
+[   51.149526] CBTest partitionmanager[1215]: "Scan finished."
+[   51.970426] CBTest systemd[1]: dbus-:1.4-org.kde.kpmcore.helperinterface@0.service: Deactivated successfully.
+[   53.196455] CBTest kwin_wayland[902]: Input method is trying to show itself but without a context. Aborting.
+[   53.313498] CBTest plasmashell[913]: Connecting to deprecated signal QDBusConnectionInterface::serviceOwnerChanged(QString,QString,QString)
+[   53.316168] CBTest plasmashell[913]: No default firefox profile found
+[   53.370562] CBTest systemd[826]: Starting KRunner provider for baloo file indexer...
+[   53.423172] CBTest systemd[826]: Started KRunner provider for baloo file indexer.
+[   53.426698] CBTest plasmashell[913]: Error requesting matches; calling "org.kde.runners.baloo"  : "org.freedesktop.DBus.Error.NotSupported" ""
+[   53.427247] CBTest plasmashell[913]: Error requesting matches; calling "org.kde.runners.baloo"  : "org.freedesktop.DBus.Error.NotSupported" ""
+[   54.017267] CBTest systemd[826]: Started Konsole - Terminal.
+[   54.020777] CBTest kwin_wayland[902]: QDBusConnection: couldn't handle call to Teardown, no slot matched
+[   54.020783] CBTest kwin_wayland[902]: QDBusConnection: couldn't handle call to Teardown, no slot matched
+[   54.020794] CBTest kwin_wayland[902]: Could not find slot Krunner1Adaptor::Teardown
+[   54.167366] CBTest systemd[826]: Started app-org.kde.konsole-1514.scope.
+[   54.698456] CBTest plasmashell[913]: currency conversion table data obtained via network
+[   57.006516] CBTest systemd[1]: dbus-:1.4-org.kde.powerdevil.backlighthelper@0.service: Deactivated successfully.
+[   57.008222] CBTest systemd[1]: dbus-:1.4-org.kde.powerdevil.discretegpuhelper@0.service: Deactivated successfully.
+[   57.231609] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=37840 PROTO=2 
+[   58.007094] CBTest systemd[1]: dbus-:1.4-org.kde.powerdevil.chargethresholdhelper@0.service: Deactivated successfully.
+[   59.967955] CBTest sudo[1558]:     test : TTY=pts/0 ; PWD=/home/test ; USER=root ; COMMAND=/usr/bin/chwd -a
+[   59.970269] CBTest sudo[1558]: pam_unix(sudo:session): session opened for user root(uid=0) by test(uid=1000)
+[   60.001307] CBTest sudo[1558]: pam_unix(sudo:session): session closed for user root
+[   61.074714] CBTest systemd[1]: Stopping User Manager for UID 957...
+[   61.077443] CBTest systemd[645]: Activating special unit Exit the Session...
+[   61.080844] CBTest systemd[645]: Removed slice User Background Tasks Slice.
+[   61.080886] CBTest systemd[645]: background.slice: Consumed 710ms CPU time over 52.738s wall clock time, 208.9M memory peak.
+[   61.080925] CBTest systemd[645]: Stopped target Main User Target.
+[   61.080996] CBTest systemd[645]: Stopped target Sound Card.
+[   61.081157] CBTest systemd[645]: Stopping Multimedia Service Session Manager...
+[   61.084457] CBTest systemd[645]: Stopped Multimedia Service Session Manager.
+[   61.084537] CBTest systemd[645]: wireplumber.service: Consumed 175ms CPU time over 51.717s wall clock time, 95.3M memory peak.
+[   61.084741] CBTest systemd[645]: Stopping PipeWire Multimedia Service...
+[   61.114322] CBTest systemd[645]: Stopped PipeWire Multimedia Service.
+[   61.114817] CBTest systemd[645]: Stopped target Basic System.
+[   61.114967] CBTest systemd[645]: Stopped target Paths.
+[   61.115127] CBTest systemd[645]: Stopped target Sockets.
+[   61.115274] CBTest systemd[645]: Stopped target Timers.
+[   61.115412] CBTest systemd[645]: Stopped Run arch-update auto check at boot and then once a day.
+[   61.115592] CBTest systemd[645]: Closed GnuPG network certificate management daemon.
+[   61.115788] CBTest systemd[645]: Closed GnuPG cryptographic agent and passphrase cache (access for web browsers).
+[   61.115978] CBTest systemd[645]: Closed GnuPG cryptographic agent and passphrase cache (restricted).
+[   61.116168] CBTest systemd[645]: Closed GnuPG cryptographic agent (ssh-agent emulation).
+[   61.116352] CBTest systemd[645]: Closed GnuPG cryptographic agent and passphrase cache.
+[   61.116531] CBTest systemd[645]: Closed GnuPG public key management service.
+[   61.116712] CBTest systemd[645]: Closed p11-kit server.
+[   61.116895] CBTest systemd[645]: Closed PipeWire PulseAudio.
+[   61.117087] CBTest systemd[645]: Closed PipeWire Multimedia System Sockets.
+[   61.117269] CBTest systemd[645]: Closed Query the User Interactively for a Password.
+[   61.117449] CBTest systemd[645]: Closed Disk Image Download Service Socket.
+[   61.117628] CBTest systemd[645]: Closed Journal Log Access Socket.
+[   61.117807] CBTest systemd[645]: Closed Virtual Machine and Container Registration Service Socket.
+[   61.117982] CBTest systemd[645]: Closed Simple File System Backed Storage Provider.
+[   61.118221] CBTest dbus-broker[674]: Dispatched 748 messages @ 3(±5)μs / message.
+[   61.119193] CBTest systemd[645]: Stopping D-Bus User Message Bus...
+[   61.119458] CBTest systemd[645]: Stopped D-Bus User Message Bus.
+[   61.119709] CBTest systemd[645]: Removed slice User Core Session Slice.
+[   61.119720] CBTest systemd[645]: session.slice: Consumed 2.443s CPU time over 52.799s wall clock time, 867.9M memory peak.
+[   61.119874] CBTest systemd[645]: Closed D-Bus User Message Bus Socket.
+[   61.119997] CBTest systemd[645]: Removed slice User Application Slice.
+[   61.120112] CBTest systemd[645]: Reached target Shutdown.
+[   61.120185] CBTest systemd[645]: Finished Exit the Session.
+[   61.120226] CBTest systemd[645]: Reached target Exit the Session.
+[   61.150016] CBTest systemd-logind[561]: Removed session 1.
+[   61.150030] CBTest (sd-pam)[647]: pam_unix(systemd-user:session): session closed for user plasmalogin
+[   61.151054] CBTest systemd[1]: user@957.service: Deactivated successfully.
+[   61.151541] CBTest systemd[1]: Stopped User Manager for UID 957.
+[   61.151703] CBTest systemd[1]: user@957.service: Consumed 3.322s CPU time over 53.102s wall clock time, 1G memory peak.
+[   61.153516] CBTest systemd[1]: Stopping User Runtime Directory /run/user/957...
+[   61.174176] CBTest systemd[1]: run-user-957.mount: Deactivated successfully.
+[   61.174758] CBTest systemd[1]: user-runtime-dir@957.service: Deactivated successfully.
+[   61.174921] CBTest systemd[1]: Stopped User Runtime Directory /run/user/957.
+[   61.176248] CBTest systemd[1]: Removed slice User Slice of UID 957.
+[   61.176308] CBTest systemd[1]: user-957.slice: Consumed 3.380s CPU time over 53.163s wall clock time, 1G memory peak.
+[   65.392302] CBTest systemd[826]: Started Dolphin - File Manager.
+[   68.858578] CBTest systemd[826]: Started Konsole - Terminal.
+[   68.984345] CBTest systemd[826]: Started app-org.kde.konsole-1637.scope.
+[   75.380268] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:01:98:18:88:76:6d:2b:08:00 SRC=0.0.0.0 DST=224.0.0.1 LEN=36 TOS=0x00 PREC=0xC0 TTL=1 ID=10105 PROTO=2 
+[   75.382137] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:01:98:18:88:76:6d:2b:08:00 SRC=0.0.0.0 DST=224.0.0.1 LEN=36 TOS=0x00 PREC=0xC0 TTL=1 ID=10105 PROTO=2 
+[   76.355121] CBTest systemd[1]: systemd-localed.service: Deactivated successfully.
+[   91.327145] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=15902 PROTO=2 
+[  102.072165] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=15503 PROTO=2 
+[  102.859055] CBTest sudo[1726]:     test : TTY=pts/0 ; PWD=/home/test/ACoreboot ; USER=root ; COMMAND=scripts/s3-debug.sh
+[  102.861393] CBTest sudo[1726]: pam_unix(sudo:session): session opened for user root(uid=0) by test(uid=1000)
+[  102.876755] CBTest sudo[1741]:     root : TTY=pts/1 ; PWD=/home/test/ACoreboot ; USER=test ; COMMAND=/usr/bin/make -C /home/test/ACoreboot/coreboot/util/superiotool
+[  102.879883] CBTest sudo[1741]: pam_unix(sudo:session): session opened for user test(uid=1000) by test(uid=0)
+[  103.646769] CBTest sudo[1741]: pam_unix(sudo:session): session closed for user test
+[  104.234743] CBTest systemd-journald[308]: Received client request to sync journal (with offlining).
+[  107.294736] CBTest systemd[1]: dbus-:1.4-org.kde.kameleon.qmk.helper@0.service: Deactivated successfully.
+[  108.060999] CBTest plasma_waitforname[1285]: WaitForName: Service was not registered within timeout
+[  108.063943] CBTest systemd[826]: dbus-:1.2-org.kde.KSplash@1.service: Main process exited, code=exited, status=1/FAILURE
+[  108.063972] CBTest systemd[826]: dbus-:1.2-org.kde.KSplash@1.service: Failed with result 'exit-code'.
+[exit 0]

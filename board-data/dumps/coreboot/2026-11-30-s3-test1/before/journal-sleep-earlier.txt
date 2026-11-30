@@ -1,0 +1,67 @@
+$ for b in -1 -2 -3 -4 -5; do echo "=== boot $b"; journalctl -b "$b" --no-pager -o short-monotonic 2>&1 | grep -E -i "PM: |suspend|resume|ACPI: (PM|Waking|Preparing)|sleep" | tail -n 60; done
+=== boot -1
+[234552.565719] CBTest org_kde_powerdevil[1317]: [  1470][236921.430943] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234563.556988] CBTest org_kde_powerdevil[1317]: [  1470][236932.422204] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234574.533635] CBTest org_kde_powerdevil[1317]: [  1470][236943.398855] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234585.531181] CBTest org_kde_powerdevil[1317]: [  1470][236954.396396] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234596.509407] CBTest org_kde_powerdevil[1317]: [  1470][236965.374619] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234607.488400] CBTest org_kde_powerdevil[1317]: [  1470][236976.353614] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234618.477314] CBTest org_kde_powerdevil[1317]: [  1470][236987.342530] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234629.454517] CBTest org_kde_powerdevil[1317]: [  1470][236998.319736] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234640.438851] CBTest org_kde_powerdevil[1317]: [  1470][237009.304075] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234651.423624] CBTest org_kde_powerdevil[1317]: [  1470][237020.288842] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234662.407517] CBTest org_kde_powerdevil[1317]: [  1470][237031.272732] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234673.384431] CBTest org_kde_powerdevil[1317]: [  1470][237042.249650] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234684.379666] CBTest org_kde_powerdevil[1317]: [  1470][237053.244889] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234695.354186] CBTest org_kde_powerdevil[1317]: [  1470][237064.219406] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234706.342378] CBTest org_kde_powerdevil[1317]: [  1470][237075.207594] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234717.317029] CBTest org_kde_powerdevil[1317]: [  1470][237086.182252] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234728.305620] CBTest org_kde_powerdevil[1317]: [  1470][237097.170843] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234739.284283] CBTest org_kde_powerdevil[1317]: [  1470][237108.149498] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234750.282345] CBTest org_kde_powerdevil[1317]: [  1470][237119.147560] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234761.259221] CBTest org_kde_powerdevil[1317]: [  1470][237130.124441] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234772.242164] CBTest org_kde_powerdevil[1317]: [  1470][237141.107383] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234783.234260] CBTest org_kde_powerdevil[1317]: [  1470][237152.099475] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234794.223643] CBTest org_kde_powerdevil[1317]: [  1470][237163.088866] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234805.200491] CBTest org_kde_powerdevil[1317]: [  1470][237174.065709] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234816.197681] CBTest org_kde_powerdevil[1317]: [  1470][237185.062905] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234827.175209] CBTest org_kde_powerdevil[1317]: [  1470][237196.040428] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234838.158419] CBTest org_kde_powerdevil[1317]: [  1470][237207.023638] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234849.148540] CBTest org_kde_powerdevil[1317]: [  1470][237218.013758] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234860.133245] CBTest org_kde_powerdevil[1317]: [  1470][237228.998464] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234871.118298] CBTest org_kde_powerdevil[1317]: [  1470][237239.983514] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234882.107736] CBTest org_kde_powerdevil[1317]: [  1470][237250.972959] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234893.098304] CBTest org_kde_powerdevil[1317]: [  1470][237261.963518] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234904.070245] CBTest org_kde_powerdevil[1317]: [  1470][237272.935461] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234915.065224] CBTest org_kde_powerdevil[1317]: [  1470][237283.930439] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234926.045107] CBTest org_kde_powerdevil[1317]: [  1470][237294.910323] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234937.037723] CBTest org_kde_powerdevil[1317]: [  1470][237305.902943] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234948.017577] CBTest org_kde_powerdevil[1317]: [  1470][237316.882796] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234959.001302] CBTest org_kde_powerdevil[1317]: [  1470][237327.866521] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234969.980155] CBTest org_kde_powerdevil[1317]: [  1470][237338.845371] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234980.982988] CBTest org_kde_powerdevil[1317]: [  1470][237349.848203] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[234991.953567] CBTest org_kde_powerdevil[1317]: [  1470][237360.818786] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235002.829319] CBTest org_kde_powerdevil[1317]: [  1470][237371.694534] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235013.813159] CBTest org_kde_powerdevil[1317]: [  1470][237382.678375] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235024.795576] CBTest org_kde_powerdevil[1317]: [  1470][237393.660795] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235035.774518] CBTest org_kde_powerdevil[1317]: [  1470][237404.639736] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235046.770313] CBTest org_kde_powerdevil[1317]: [  1470][237415.635528] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235057.748575] CBTest org_kde_powerdevil[1317]: [  1470][237426.613798] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235068.731838] CBTest org_kde_powerdevil[1317]: [  1470][237437.597057] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235079.716288] CBTest org_kde_powerdevil[1317]: [  1470][237448.581507] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235090.701609] CBTest org_kde_powerdevil[1317]: [  1470][237459.566827] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235101.678810] CBTest org_kde_powerdevil[1317]: [  1470][237470.544029] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235112.677625] CBTest org_kde_powerdevil[1317]: [  1470][237481.542847] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235123.653260] CBTest org_kde_powerdevil[1317]: [  1470][237492.518479] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235134.631135] CBTest org_kde_powerdevil[1317]: [  1470][237503.496353] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235145.619895] CBTest org_kde_powerdevil[1317]: [  1470][237514.485118] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235156.599171] CBTest org_kde_powerdevil[1317]: [  1470][237525.464389] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[235167.726910] CBTest org_kde_powerdevil[1317]: [  1470][237536.592129] (dw_pause_retaking_if_suspended) Allowing time for events to coalesce: Sleeping for 100 milliseconds
+[236231.461390] CBTest plasmashell[1207]: Begin Suppressing sleep signal arrived
+[236231.463450] CBTest plasmashell[1207]: Begin Suppressing sleep signal is used
+[239397.736151] CBTest plasmashell[1207]: Stop Suppressing sleep signal arrived
+=== boot -2
+=== boot -3
+=== boot -4
+=== boot -5
+[exit 0]

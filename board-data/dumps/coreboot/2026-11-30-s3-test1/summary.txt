@@ -1,0 +1,75 @@
+Test 20261130-104533, sleep mode: deep, RTC wake after 30 s
+Stage reached before the reset: suspending
+=> Linux did not come back: the firmware or the early kernel resume hung.
+
+--- heartbeat
+no RESUMED line: Linux never ran again after suspending
+suspend started: 1796057134  last heartbeat: 1796057144
+
+--- firmware log: /home/test/ACoreboot/s3-debug/20261130-104533/after-reset/cbmem-console.txt
+boots in the log: 2
+[DEBUG]  GEN_PMCON: 61801409 00000200
+[DEBUG]  PM1_STS: WAK RTC 
+[DEBUG]  prev_sleep_state 5 (S5)
+[DEBUG]  GEN_PMCON: 61a01609 00000200
+[DEBUG]  prev_sleep_state 0 (S0)
+[DEBUG]  PM1_STS: RTC 
+
+No S3 resume in the firmware log (prev_sleep_state 3 not found).
+
+--- kernel, previous boot, last 40 lines
+[    5.369091] CBTest kernel: fbcon: Deferring console take-over
+[    5.369100] CBTest kernel: i915 0000:00:02.0: [drm] fb0: i915drmfb frame buffer device
+[    5.370007] CBTest kernel: snd_hda_intel 0000:00:1f.3: bound 0000:00:02.0 (ops intel_audio_component_bind_ops [i915])
+[    5.416141] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0: autoconfig for ALC887-VD: line_outs=1 (0x14/0x0/0x0/0x0/0x0) type:line
+[    5.416293] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    speaker_outs=1 (0x1a/0x0/0x0/0x0/0x0)
+[    5.416469] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    hp_outs=1 (0x1b/0x0/0x0/0x0/0x0)
+[    5.416564] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    mono: mono_out=0x0
+[    5.416649] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:    inputs:
+[    5.416730] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Rear Mic=0x18
+[    5.416904] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Front Mic=0x19
+[    5.416984] CBTest kernel: snd_hda_codec_alc882 hdaudioC0D0:      Line=0x15
+[    5.453031] CBTest kernel: input: HDA Intel PCH Rear Mic as /devices/pci0000:00/0000:00:1f.3/sound/card0/input5
+[    5.453061] CBTest kernel: input: HDA Intel PCH Front Mic as /devices/pci0000:00/0000:00:1f.3/sound/card0/input6
+[    5.453070] CBTest kernel: input: HDA Intel PCH Line as /devices/pci0000:00/0000:00:1f.3/sound/card0/input7
+[    5.453085] CBTest kernel: input: HDA Intel PCH Line Out as /devices/pci0000:00/0000:00:1f.3/sound/card0/input8
+[    5.453094] CBTest kernel: input: HDA Intel PCH Front Headphone as /devices/pci0000:00/0000:00:1f.3/sound/card0/input9
+[    5.453101] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=3 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input10
+[    5.453109] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=7 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input11
+[    5.453117] CBTest kernel: input: HDA Intel PCH HDMI/DP,pcm=8 as /devices/pci0000:00/0000:00:1f.3/sound/card0/input12
+[    7.312677] CBTest kernel: e1000e 0000:00:1f.6 eno0: NIC Link is Up 1000 Mbps Full Duplex, Flow Control: Rx/Tx
+[    7.711178] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58097 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    7.961032] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58233 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    8.212058] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=10.30.10.102 DST=224.0.0.252 LEN=52 TOS=0x00 PREC=0x00 TTL=255 ID=58441 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    9.527106] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[    9.796076] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[   10.046018] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC= SRC=fe80:0000:0000:0000:ed75:a3fc:554b:1749 DST=ff02:0000:0000:0000:0000:0000:0001:0003 LEN=72 TC=0 HOPLIMIT=255 FLOWLBL=949744 PROTO=UDP SPT=5355 DPT=5355 LEN=32 
+[   37.529138] CBTest kernel: usb 1-10.2: new high-speed USB device number 5 using xhci_hcd
+[   37.716083] CBTest kernel: usb 1-10.2: New USB device found, idVendor=1a40, idProduct=0101, bcdDevice= 1.11
+[   37.716954] CBTest kernel: usb 1-10.2: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+[   37.717545] CBTest kernel: usb 1-10.2: Product: USB 2.0 Hub
+[   37.718038] CBTest kernel: hub 1-10.2:1.0: USB hub found
+[   37.718624] CBTest kernel: hub 1-10.2:1.0: 4 ports detected
+[   47.117009] CBTest kernel: block nvme0n1: No UUID available providing old NGUID
+[   57.231609] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=37840 PROTO=2 
+[   75.380268] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:01:98:18:88:76:6d:2b:08:00 SRC=0.0.0.0 DST=224.0.0.1 LEN=36 TOS=0x00 PREC=0xC0 TTL=1 ID=10105 PROTO=2 
+[   75.382137] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:01:98:18:88:76:6d:2b:08:00 SRC=0.0.0.0 DST=224.0.0.1 LEN=36 TOS=0x00 PREC=0xC0 TTL=1 ID=10105 PROTO=2 
+[   91.327145] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=15902 PROTO=2 
+[  102.072165] CBTest kernel: [UFW BLOCK] IN=eno0 OUT= MAC=01:00:5e:00:00:fb:56:ce:80:3e:8a:ec:08:00 SRC=10.30.10.203 DST=224.0.0.251 LEN=32 TOS=0x00 PREC=0x00 TTL=1 ID=15503 PROTO=2 
+[  104.234743] CBTest systemd-journald[308]: Received client request to sync journal (with offlining).
+[exit 0]
+
+--- pm_trace
+[    0.345440] PM:   Magic number: 2:771:844
+
+--- answers
+Q: 1. While it was asleep, did the fans and the power LED turn off? (yes/no/blinking/unsure)
+A: yes
+Q: 2. Did it wake by itself after 30 s, or did you press the power button? (self/button/never)
+A: self
+Q: 3. After waking: fans on? any picture or monitor 'no signal'? keyboard Caps Lock LED working?
+A: fans turned on, no picture
+Q: 4. How did you restart it: the case Reset button, or by holding power? (reset/power)
+A: reset but it didnt work so i had to pull power
+Q: 5. Anything else you noticed?
+A: 

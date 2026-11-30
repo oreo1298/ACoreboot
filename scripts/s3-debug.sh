@@ -10,10 +10,11 @@
 # it after WAIT seconds (default 30); press the power button if it does not.
 #   - If the board comes back, the script finishes by itself.
 #   - If it does not (fans on, no picture, nothing after a minute): press the
-#     case RESET button. Do not hold the power button: a power-off clears the
-#     firmware log of the failed wake. Once Linux is back, run the same
-#     command again. It sees the unfinished test, collects the logs and asks
-#     a few questions.
+#     case RESET button once and wait up to two minutes. If the CPU is hung,
+#     the chipset turns the reset into a full power cycle after 4 s and the
+#     board then boots by itself. Once Linux is back, run the same command
+#     again. It sees the unfinished test, collects the logs and asks a few
+#     questions.
 # Either way it ends with s3-debug-<time>.tar.gz in the checkout: send that.
 #
 # Options:
@@ -233,6 +234,7 @@ write_state() {
 		SUSPEND_AT='${SUSPEND_AT:-}'
 		SLEEP_MODE='${SLEEP_MODE:-}'
 		WAIT='$WAIT'
+		PMTRACE='$PMTRACE'
 	EOF
 	mv "$STATE.tmp" "$STATE"
 	sync
@@ -254,7 +256,8 @@ firmware_summary() {
 		return
 	fi
 	echo "boots in the log: $(grep -c 'bootblock starting' "$log")"
-	grep -E 'prev_sleep_state|GEN_PMCON|PM1_STS|PM1_EN|PM1_CNT|GPE0_STS' "$log" | tail -n 12
+	grep -E 'prev_sleep_state|GEN_PMCON|GBLRST_CAUSE|HPR_CAUSE0|PM1_STS' "$log" | tail -n 16
+	pmcon_flags "$log"
 	if s3_segment "$log" > "$OUT/s3-resume-firmware-log.txt"; then
 		echo
 		echo "An S3 resume is in the log (full text: s3-resume-firmware-log.txt)."
@@ -264,6 +267,26 @@ firmware_summary() {
 		rm -f "$OUT/s3-resume-firmware-log.txt"
 		echo
 		echo "No S3 resume in the firmware log (prev_sleep_state 3 not found)."
+	fi
+}
+
+# Decode the reset/power-failure flags of each GEN_PMCON_A in a firmware log.
+pmcon_flags() {
+	local _l _t a _b f n=0 gbl=0
+	while read -r _l _t a _b; do
+		[[ $a =~ ^[0-9a-fA-F]{8}$ ]] || continue
+		n=$((n + 1))
+		f=
+		(( (0x$a >> 24) & 1 )) && { f+=" GBL_RST_STS"; gbl=1; }
+		(( (0x$a >> 16) & 1 )) && f+=" SUS_PWR_FLR"
+		(( (0x$a >> 14) & 1 )) && f+=" PWR_FLR"
+		(( (0x$a >> 9) & 1 )) && f+=" HOST_RST_STS"
+		echo "boot $n GEN_PMCON_A $a:${f:- (no reset or power-failure flags)}"
+	done < <(grep 'GEN_PMCON:' "$1")
+	if [ "$gbl" = 1 ]; then
+		echo "GBL_RST_STS: a global reset with power cycle happened. It clears RAM, so"
+		echo "the firmware log of anything before it is gone. A Reset press while the"
+		echo "CPU is hung becomes a global reset after 4 s."
 	fi
 }
 
@@ -344,10 +367,11 @@ finish_after_reset() {
 		echo
 		echo "--- kernel, previous boot, last 40 lines"
 		tail -n 40 "$d/journal-k-b-1.txt"
-		if [ -s "$d/dmesg.txt" ] && grep -q -i -E 'magic number|hash matches' "$d/dmesg.txt"; then
+		if [ "${PMTRACE:-0}" = 1 ]; then
 			echo
-			echo "--- pm_trace"
-			grep -i -E 'magic number|hash matches' "$d/dmesg.txt"
+			echo "--- pm_trace (last device the kernel was suspending or resuming)"
+			grep -i -E 'magic number|hash matches|pm_trace' "$d/dmesg.txt" ||
+				echo "(no pm_trace lines in dmesg)"
 		fi
 		echo
 		echo "--- answers"
@@ -426,7 +450,8 @@ say "Suspending ($SLEEP_MODE) in 10 s; the RTC should wake it after $WAIT s"
 cat <<EOF
     If it does not wake by itself, press the power button briefly.
     If it wakes but stays dark for a minute: press the case RESET button
-    (not a long press on power), let Linux boot, and run the same command:
+    once and wait up to two minutes (it may switch itself off and on).
+    Once Linux is back, run the same command:
         sudo $0
     Press Ctrl+C now to cancel.
 EOF

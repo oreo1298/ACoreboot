@@ -67,6 +67,8 @@ restores ./coreboot with the patch series applied.
 - [x] DIMM_B2 = Channel-1-DIMM-1 = SPD 0x53 (dmidecode); SMBIOS slot names DIMM_A1..B2 added
 - [ ] Owner: test the C setup menu, VGA,
       per-slot DIMM test, x1 slot cards, DP (BRINGUP §6)
-- [ ] BUG: S3 resume fails (fans spin, no video). Waiting for the owner to run
-      scripts/s3-debug.sh (BRINGUP §10) and send the archive
+- [ ] BUG: S3 resume fails. Test 1 (2026-11-30): CPU hangs after the RTC wake, before Linux
+      runs; the global reset lost the firmware log (D-035). Next: ME enabled + --pm-trace;
+      the same test under the ASUS firmware (control + register values)
+- [ ] Owner: confirm the 16 GiB stick is physically in DIMM_A2 (dmidecode says so -> A2 = 0x51)
 

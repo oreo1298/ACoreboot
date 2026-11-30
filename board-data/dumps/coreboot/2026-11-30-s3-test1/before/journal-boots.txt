@@ -1,0 +1,5 @@
+$ journalctl --list-boots --no-pager | tail -n 10
+IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+ -1 bee1313551644244acaa3ae02f7abaa4 Sun 2026-11-29 16:42:23 CST Mon 2026-11-30 10:12:30 CST
+  0 19f0c704aa4d4eb38fc51f911db24b4d Mon 2026-11-30 10:43:51 CST Mon 2026-11-30 10:45:34 CST
+[exit 0]

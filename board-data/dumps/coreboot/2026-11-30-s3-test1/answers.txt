@@ -1,0 +1,10 @@
+Q: 1. While it was asleep, did the fans and the power LED turn off? (yes/no/blinking/unsure)
+A: yes
+Q: 2. Did it wake by itself after 30 s, or did you press the power button? (self/button/never)
+A: self
+Q: 3. After waking: fans on? any picture or monitor 'no signal'? keyboard Caps Lock LED working?
+A: fans turned on, no picture
+Q: 4. How did you restart it: the case Reset button, or by holding power? (reset/power)
+A: reset but it didnt work so i had to pull power
+Q: 5. Anything else you noticed?
+A: 
