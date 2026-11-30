@@ -699,4 +699,35 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - Test 7: variant S.
   - If S3 still fails: try ASUS's FSP 7.0.78 binaries in a local-only build,
     never in the patch series. The layout looks compatible.
+- **Test 7** (variant S with Ddr4SkipRefreshEn = 0; capture
+  `board-data/dumps/coreboot/2026-11-30-s3-test7-notcr/`):
+  - Still 0x92, with the same clean snapshot (MEM_SR 1, DRAM_RESET_CTL 1).
+  - The banner `42fe932fe8b7-dirty` matches the build.
+  - TCR is not the cause. The setting stays (conservative and harmless).
+
+## D-039 Debug variant V: the vendor firmware's FSP under coreboot (local only)
+
+- **Question:** is the hang specific to FSP 7.0.116.32 (or how coreboot drives it),
+  or does it also happen with the FSP that ASUS ships (7.0.78.32), where S3 works?
+- **Variant V:**
+  - EDK2 with libgfxinit, since the vendor FSP-S, built for dispatch mode, may lack
+    the GOP.
+  - The vendor FSP-M/FSP-S, cut from the tracked capsule by
+    `scripts/extract_vendor_fsp.py`. It checks the FSPH, image id, component
+    type, revision 0x07004E20 and FV length; output goes to the git-ignored
+    `blobs/vendor-fsp/`.
+  - The S3 trace.
+  - `build.sh V` builds it; it is never built by default and never part of the
+    patch series.
+  - The FSP headers stay at 7.0.116: the UPD regions have identical sizes, and the
+    default diff shows only new or reserved fields (D-038).
+- **Build check:**
+  - CBFS fspm.bin holds 7.0.78.32, relocated by cbfstool to 0xFF534000.
+  - fsps.bin holds 7.0.78.32 (LZMA).
+- **Reading the result:**
+  - S3 works with V: the problem is FSP 7.0.116's S3 path on this board.
+    Options are an older public FSP from Intel's repository, or keeping the vendor
+    FSP locally.
+  - V also hangs at 0x92: the difference is in what coreboot passes or does
+    (UPDs, memory configuration), not the FSP version.
 

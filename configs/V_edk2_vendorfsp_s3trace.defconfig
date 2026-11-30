@@ -1,0 +1,16 @@
+# Variant V (debug, local only): EDK2 with the FSP-M/FSP-S of the vendor
+# firmware (FSP 7.0.78.32, extracted to blobs/vendor-fsp/ by
+# scripts/extract_vendor_fsp.py) instead of coreboot's 7.0.116.32, plus the
+# S3 trace of variant S. Vendor binaries: never part of the patch series.
+# Display through libgfxinit, as the vendor FSP-S may lack the GOP.
+CONFIG_PAYLOAD_EDK2=y
+CONFIG_EDK2_UEFIPAYLOAD=y
+CONFIG_MAINBOARD_USE_LIBGFXINIT=y
+CONFIG_GENERIC_LINEAR_FRAMEBUFFER=y
+CONFIG_USE_UEFI_VARIABLE_STORE=y
+# CONFIG_FSP_USE_REPO is not set
+CONFIG_ADD_FSP_BINARIES=y
+# CONFIG_FSP_FULL_FD is not set
+CONFIG_FSP_HEADER_PATH="3rdparty/fsp/CoffeeLakeFspBinPkg/Include/"
+CONFIG_FSP_M_FILE="@TOP@/blobs/vendor-fsp/Fsp_M.fd"
+CONFIG_FSP_S_FILE="@TOP@/blobs/vendor-fsp/Fsp_S.fd"

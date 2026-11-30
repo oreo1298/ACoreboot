@@ -16,6 +16,9 @@
 #   S  C + S3 resume trace (debug only, never built by default): records the
 #      POST codes of an S3 resume in CMOS 0x7d-0x7f (scripts/debug/s3trace,
 #      installed in the coreboot tree for this build only). BRINGUP.md §10.
+#   V  debug only, local: EDK2 + libgfxinit with the vendor firmware's own FSP-M/S
+#      (7.0.78.32, scripts/extract_vendor_fsp.py into blobs/) + the S3 trace.
+#      Vendor binaries: never part of the patch series. DECISIONS.md D-039.
 #
 # Every variant produces:
 #   out/<name>.rom              full 16 MiB image (IFD + GbE + ME + BIOS)
@@ -42,6 +45,7 @@ declare -A CFG=(
 	[B]=B_seabios_fspgop
 	[C]=C_edk2_fspgop
 	[S]=C_edk2_fspgop
+	[V]=V_edk2_vendorfsp_s3trace
 	[D]=none
 	[E]=none
 )
@@ -50,6 +54,7 @@ declare -A NAME=(
 	[B]="${BOARD}_B_seabios_fspgop"
 	[C]="${BOARD}_C_edk2_fspgop"
 	[S]="${BOARD}_S_edk2_fspgop_s3trace_DEBUG"
+	[V]="${BOARD}_V_edk2_vendorfsp_s3trace_DEBUG"
 	[D]="${BOARD}_D_seabios_libgfxinit_ME_HAP_UNVERIFIED"
 	[E]="${BOARD}_E_edk2_fspgop_ME_HAP_UNVERIFIED"
 )
@@ -63,6 +68,7 @@ declare -A HAPBASE=(
 # Debug code installed as coreboot/site-local/ for one variant
 declare -A SITELOCAL=(
 	[S]=s3trace
+	[V]=s3trace
 )
 
 log() { echo "==> $*"; }
@@ -104,6 +110,17 @@ if [ -n "${MAC:-}" ]; then
 	GBE="$TOP/build/gbe-${MAC//:/}.bin"
 	python3 -I "$TOP/scripts/gbe_mac.py" "$TOP/blobs/gbe.bin" "$MAC" "$GBE"
 fi
+
+# FSP-M/S of the vendor firmware for variant V, into blobs/vendor-fsp/
+vendor_fsp() {
+	local cap img
+	cap="$(ls "$TOP"/board-data/vendor/*.CAP | head -1)"
+	img="$(mktemp)"
+	tail -c +2049 "$cap" > "$img"
+	python3 -I "$TOP/scripts/extract_vendor_fsp.py" "$img" "$TOP/blobs/vendor-fsp" \
+		> "$TOP/logs/vendor-fsp.log" || { rm -f "$img"; die "vendor FSP extraction failed"; }
+	rm -f "$img"
+}
 
 github_reachable() {
 	timeout 20 git ls-remote https://github.com/mrchromebox/edk2 HEAD >/dev/null 2>&1
@@ -166,7 +183,7 @@ for v in $VARIANTS; do
 		log "$v: OK -> out/$n.rom"
 		continue
 	fi
-	if [ "${CFG[$v]}" = C_edk2_fspgop ] && ! github_reachable; then
+	if grep -q '^CONFIG_PAYLOAD_EDK2=y' "$TOP/configs/${CFG[$v]}.defconfig" && ! github_reachable; then
 		log "$v: GitHub not reachable, skipping EDK2 (see BRINGUP.md, 'Building variant C')"
 		cat > "$OUT/$n.SKIPPED.txt" <<-EOF
 		Variant C (EDK2 + FSP GOP) was not built: github.com is not reachable from
@@ -182,11 +199,12 @@ for v in $VARIANTS; do
 		remove_sitelocal
 		[ ! -e "$SL" ] || log "$v: note: coreboot/site-local exists and is built in"
 	fi
+	[ "$v" = V ] && vendor_fsp
 	obj="$TOP/build/$v"
 	mkdir -p "$obj"
 	{
 		sed -e "s|@TOP@|$TOP|g" -e "s|@GBE@|$GBE|g" "$TOP/configs/common.defconfig"
-		cat "$TOP/configs/${CFG[$v]}.defconfig"
+		sed -e "s|@TOP@|$TOP|g" "$TOP/configs/${CFG[$v]}.defconfig"
 		[ "$TOOLCHAIN" = system ] && echo "CONFIG_ANY_TOOLCHAIN=y"
 	} > "$obj/defconfig"
 	log "$v: configuring ($n)"

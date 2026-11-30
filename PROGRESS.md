@@ -77,6 +77,7 @@ restores ./coreboot with the patch series applied.
       Test 6: at wake MEM_SR=1, DRAM_RESET_CTL=1, no power failure; still 0x92. ASUS PMC diff:
       LAN PHY power, SLP widths, GPE map, two undocumented regs (D-037).
       One DIMM also failed before (owner). FSP diff: ASUS FSP 7.0.78 lacks DDR4 TCR
-      (Ddr4SkipRefreshEn), on by default in coreboot's 7.0.116 -> disabled (D-038). Next: test 7 (S)
+      (Ddr4SkipRefreshEn), on by default in coreboot's 7.0.116 -> disabled (D-038). Test 7: still 0x92.
+      Next: test 8 with variant V = the vendor's own FSP 7.0.78 under coreboot (D-039, local only)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 
