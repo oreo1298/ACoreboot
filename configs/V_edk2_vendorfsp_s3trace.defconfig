@@ -1,6 +1,6 @@
 # Variant V (debug, local only): EDK2 with the FSP-M/FSP-S of the vendor
-# firmware (FSP 7.0.78.32, extracted to blobs/vendor-fsp/ by
-# scripts/extract_vendor_fsp.py) instead of coreboot's 7.0.116.32, plus the
+# firmware (FSP 7.0.4E.20, extracted to blobs/vendor-fsp/ by
+# scripts/extract_vendor_fsp.py) instead of coreboot's 7.0.74.20, plus the
 # S3 trace of variant S. Vendor binaries: never part of the patch series.
 # Display through libgfxinit, as the vendor FSP-S may lack the GOP.
 CONFIG_PAYLOAD_EDK2=y

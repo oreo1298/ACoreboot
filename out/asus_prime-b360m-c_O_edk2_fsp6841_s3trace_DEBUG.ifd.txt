@@ -1,4 +1,4 @@
-File /home/user/ACoreboot/out/asus_prime-b360m-c_V_edk2_vendorfsp_s3trace_DEBUG.rom is 16777216 bytes
+File /home/user/ACoreboot/out/asus_prime-b360m-c_O_edk2_fsp6841_s3trace_DEBUG.rom is 16777216 bytes
 PCH Revision: 300 series Cannon Point
 FLMAP0:    0x00040003
   FRBA:    0x40

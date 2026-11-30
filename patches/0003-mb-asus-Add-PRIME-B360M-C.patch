@@ -1,4 +1,4 @@
-From 9a428ac33227f2d3d7450d0ed66fb813c520caa8 Mon Sep 17 00:00:00 2001
+From 7231b5c046d982796dfedf2999c0fe8d79195cf5 Mon Sep 17 00:00:00 2001
 From: PRIME B360M-C port <noreply@anthropic.com>
 Date: Fri, 27 Nov 2026 02:45:02 +0000
 Subject: [PATCH 3/3] mb/asus: Add PRIME B360M-C
@@ -28,8 +28,8 @@ The port is based on the vendor firmware (BIOS 3202):
 - Memory: SPD addresses 0x50-0x53 as in the FSP defaults used by the
   vendor firmware; RCOMP and DQ settings as on asrock/h370m-itx_ac.
   DDR4 Temperature Controlled Refresh (Ddr4SkipRefreshEn) is disabled:
-  FSP 7.0.116 enables it by default, while the FSP in the vendor
-  firmware (7.0.78) has no such option.
+  FSP 7.0.74.20 enables it by default, while the FSP in the vendor
+  firmware (7.0.4E.20) has no such option.
   SMBIOS type 17 uses the slot names on the board (DIMM_A1 to DIMM_B2).
 - PCIe: the CLKSRC to root port mapping is not known, so every
   reference clock runs free and CLKREQ# is not used.
@@ -1284,7 +1284,7 @@ index 00000000..159924e6
 +}
 diff --git a/src/mainboard/asus/b360m-c/romstage.c b/src/mainboard/asus/b360m-c/romstage.c
 new file mode 100644
-index 00000000..adbdbd98
+index 00000000..5d574d86
 --- /dev/null
 +++ b/src/mainboard/asus/b360m-c/romstage.c
 @@ -0,0 +1,39 @@
@@ -1319,9 +1319,9 @@ index 00000000..adbdbd98
 +	memupd->FspmConfig.UserBd = BOARD_TYPE_DESKTOP;
 +
 +	/*
-+	 * DDR4 Temperature Controlled Refresh. FSP 7.0.116 enables it by
-+	 * default; the FSP in the vendor firmware (7.0.78) has no such option.
-+	 * Keep the DRAM refreshing at the normal rate.
++	 * DDR4 Temperature Controlled Refresh: FSP 7.0.74.20 enables it by
++	 * default, the FSP in the vendor firmware (7.0.4E.20) has no such
++	 * option. Keep the DRAM refreshing at the normal rate.
 +	 */
 +	memupd->FspmConfig.Ddr4SkipRefreshEn = 0;
 +

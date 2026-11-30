@@ -1,0 +1,16 @@
+# Variant O (debug): variant S with Intel's public Coffee Lake FSP 7.0.68.41
+# (intel/FSP commit 3421e5ea) instead of 7.0.74.20, to see whether the S3
+# hang depends on the FSP version. scripts/build.sh fetches the FD from the
+# coreboot FSP mirror and checks its SHA-256. The 7.0.74.20 headers are used:
+# 7.0.74.20 only adds fields in space 7.0.68.41 leaves reserved.
+CONFIG_PAYLOAD_EDK2=y
+CONFIG_EDK2_UEFIPAYLOAD=y
+# CONFIG_MAINBOARD_USE_LIBGFXINIT is not set
+CONFIG_RUN_FSP_GOP=y
+CONFIG_GENERIC_LINEAR_FRAMEBUFFER=y
+CONFIG_USE_UEFI_VARIABLE_STORE=y
+# CONFIG_FSP_USE_REPO is not set
+CONFIG_ADD_FSP_BINARIES=y
+CONFIG_FSP_FULL_FD=y
+CONFIG_FSP_HEADER_PATH="3rdparty/fsp/CoffeeLakeFspBinPkg/Include/"
+CONFIG_FSP_FD_PATH="@TOP@/blobs/fsp-7.0.68.41/Fsp.fd"

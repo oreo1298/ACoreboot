@@ -669,22 +669,25 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - 0x1B68 (ASUS 0x9001) and 0x1B80 (ASUS 0x88458845): not documented for
     SPT/CNP, ours 0.
   None of these is evidently about DRAM retention or FSP-M's S3 path.
-- **FSP:** coreboot uses CoffeeLakeFspBinPkg image revision 0x07007420 (7.0.116.32).
+- **FSP:** coreboot uses CoffeeLakeFspBinPkg image revision 0x07007420 (7.0.74.20).
   The ASUS BIOS uses its own Intel reference code.
 - **DIMMs:** the owner reports the same failure with a single DIMM, before the
   second one was added. So the mixed 16+4 GiB flex mode is not the cause.
 
 ## D-038 FSP version and DDR4 refresh: TCR disabled — M (S3 fix candidate, untested)
 
+- **Version names:** Intel's release names print the image revision fields in hex.
+  0x07007420 is Intel's "7.0.74.20" and 0x07004E20 is "7.0.4E.20". Earlier notes
+  said 7.0.116.32 and 7.0.78.32 (decimal); corrected here.
 - **FSP versions:**
-  - The ASUS image carries FSP 7.0.78.32 (T/M/S, twice, at 0xC20000 and
+  - The ASUS image carries FSP 7.0.4E.20 (T/M/S, twice, at 0xC20000 and
     0xD90000; dispatch mode).
-  - coreboot uses CoffeeLakeFspBinPkg 7.0.116.32.
+  - coreboot uses CoffeeLakeFspBinPkg 7.0.74.20.
   - The UPD regions have the same sizes (M 0x5C0, S 0xA82, T 0x82).
-- **Default UPD diff** (ASUS 7.0.78 vs coreboot 7.0.116):
+- **Default UPD diff** (ASUS 7.0.4E.20 vs coreboot 7.0.74.20):
   - FSP-M: only 5 bytes differ. Ddr4SkipRefreshEn (0x518), RefreshPanicWm
-    (0x51A) and RefreshHpWm (0x51B) are 0 in 7.0.78, i.e. not present, and
-    1/9/8 in 7.0.116. The others are OcLock and LpddrDramOdt.
+    (0x51A) and RefreshHpWm (0x51B) are 0 in 7.0.4E.20, i.e. not present, and
+    1/9/8 in 7.0.74.20. The others are OcLock and LpddrDramOdt.
   - FSP-S: USB3 HSIO tuning, GT chicken bits, eSPI lock, SerialIo SPI CS and
     six bytes at 0xA74-0xA79.
 - **Candidate:** Ddr4SkipRefreshEn is "DDR4 Temperature Controlled Refresh". With
@@ -697,7 +700,7 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   outside their 1-9 range. Normal-rate refresh is the conservative setting.
 - **Next:**
   - Test 7: variant S.
-  - If S3 still fails: try ASUS's FSP 7.0.78 binaries in a local-only build,
+  - If S3 still fails: try ASUS's FSP 7.0.4E.20 binaries in a local-only build,
     never in the patch series. The layout looks compatible.
 - **Test 7** (variant S with Ddr4SkipRefreshEn = 0; capture
   `board-data/dumps/coreboot/2026-11-30-s3-test7-notcr/`):
@@ -707,8 +710,8 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
 
 ## D-039 Debug variant V: the vendor firmware's FSP under coreboot (local only)
 
-- **Question:** is the hang specific to FSP 7.0.116.32 (or how coreboot drives it),
-  or does it also happen with the FSP that ASUS ships (7.0.78.32), where S3 works?
+- **Question:** is the hang specific to FSP 7.0.74.20 (or how coreboot drives it),
+  or does it also happen with the FSP that ASUS ships (7.0.4E.20), where S3 works?
 - **Variant V:**
   - EDK2 with libgfxinit, since the vendor FSP-S, built for dispatch mode, may lack
     the GOP.
@@ -719,15 +722,45 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - The S3 trace.
   - `build.sh V` builds it; it is never built by default and never part of the
     patch series.
-  - The FSP headers stay at 7.0.116: the UPD regions have identical sizes, and the
+  - The FSP headers stay at 7.0.74.20: the UPD regions have identical sizes, and the
     default diff shows only new or reserved fields (D-038).
 - **Build check:**
-  - CBFS fspm.bin holds 7.0.78.32, relocated by cbfstool to 0xFF534000.
-  - fsps.bin holds 7.0.78.32 (LZMA).
+  - CBFS fspm.bin holds 7.0.4E.20, relocated by cbfstool to 0xFF534000.
+  - fsps.bin holds 7.0.4E.20 (LZMA).
 - **Reading the result:**
-  - S3 works with V: the problem is FSP 7.0.116's S3 path on this board.
+  - S3 works with V: the problem is FSP 7.0.74.20's S3 path on this board.
     Options are an older public FSP from Intel's repository, or keeping the vendor
     FSP locally.
   - V also hangs at 0x92: the difference is in what coreboot passes or does
     (UPDs, memory configuration), not the FSP version.
+
+
+- **Test 8: variant V does not boot** (owner report, no further detail).
+  - The vendor FSP is built for AMI's dispatch mode and evidently does not work
+    when coreboot calls it in API mode (FSP-T not used, coreboot's own CAR and
+    stack). Not conclusive about the FSP version.
+  - V's ROM is removed from `out/`; the scripts stay for reference.
+
+## D-040 Debug variant O: Intel's public FSP 7.0.68.41 — test pending
+
+- **Public Coffee Lake FSP releases** (intel/FSP, CoffeeLakeFspBinPkg):
+  7.0.35.40 to 7.0.3D.60 (2018), "Gold" = 7.0.3B.30 (2018-11), 7.0.68.40/41
+  (2019-10), 7.0.74.20 (2020-08, coreboot's). The vendor's 7.0.4E.20 was never
+  published; 7.0.68.41 is the nearest public release after it.
+- **Compatibility:**
+  - 7.0.68.41 has the same UPD region sizes.
+  - Its FSP-M header lacks only RefreshPanicWm/HpWm (reserved bytes there) and
+    already has Ddr4SkipRefreshEn.
+  - Its FSP-S header lacks only the eSPI lock, USB3 HSIO CTLE multiplier and
+    SerialIo SPI CS fields, also reserved there.
+  - So coreboot's 7.0.74.20 headers are used.
+- **Variant O:**
+  - S (FSP GOP, trace) with `CONFIG_FSP_FD_PATH` pointing at 7.0.68.41.
+  - `build.sh O` fetches commit 3421e5ea from the coreboot FSP mirror and checks
+    SHA-256 c24b27a9…80f91da, the same file as on GitHub.
+  - Built and verified: fspm.bin and fsps.bin are 0x07006841.
+- **Reading the result:**
+  - O resumes: a regression between 7.0.68.41 and 7.0.74.20. The board could pin
+    7.0.68.41 in local builds, and it would be worth reporting.
+  - O hangs at 0x92 too: the version is unlikely to be the cause.
 

@@ -16,9 +16,11 @@
 #   S  C + S3 resume trace (debug only, never built by default): records the
 #      POST codes of an S3 resume in CMOS 0x7d-0x7f (scripts/debug/s3trace,
 #      installed in the coreboot tree for this build only). BRINGUP.md §10.
+#   O  debug only: S with Intel's public FSP 7.0.68.41 instead of 7.0.74.20
+#      (fetched from the coreboot FSP mirror, SHA-256 checked). DECISIONS.md D-040.
 #   V  debug only, local: EDK2 + libgfxinit with the vendor firmware's own FSP-M/S
-#      (7.0.78.32, scripts/extract_vendor_fsp.py into blobs/) + the S3 trace.
-#      Vendor binaries: never part of the patch series. DECISIONS.md D-039.
+#      (7.0.4E.20, scripts/extract_vendor_fsp.py into blobs/) + the S3 trace.
+#      Vendor binaries: never part of the patch series. Does NOT boot (D-039).
 #
 # Every variant produces:
 #   out/<name>.rom              full 16 MiB image (IFD + GbE + ME + BIOS)
@@ -46,6 +48,7 @@ declare -A CFG=(
 	[C]=C_edk2_fspgop
 	[S]=C_edk2_fspgop
 	[V]=V_edk2_vendorfsp_s3trace
+	[O]=O_edk2_fsp6841_s3trace
 	[D]=none
 	[E]=none
 )
@@ -55,6 +58,7 @@ declare -A NAME=(
 	[C]="${BOARD}_C_edk2_fspgop"
 	[S]="${BOARD}_S_edk2_fspgop_s3trace_DEBUG"
 	[V]="${BOARD}_V_edk2_vendorfsp_s3trace_DEBUG"
+	[O]="${BOARD}_O_edk2_fsp6841_s3trace_DEBUG"
 	[D]="${BOARD}_D_seabios_libgfxinit_ME_HAP_UNVERIFIED"
 	[E]="${BOARD}_E_edk2_fspgop_ME_HAP_UNVERIFIED"
 )
@@ -69,6 +73,7 @@ declare -A HAPBASE=(
 declare -A SITELOCAL=(
 	[S]=s3trace
 	[V]=s3trace
+	[O]=s3trace
 )
 
 log() { echo "==> $*"; }
@@ -120,6 +125,23 @@ vendor_fsp() {
 	python3 -I "$TOP/scripts/extract_vendor_fsp.py" "$img" "$TOP/blobs/vendor-fsp" \
 		> "$TOP/logs/vendor-fsp.log" || { rm -f "$img"; die "vendor FSP extraction failed"; }
 	rm -f "$img"
+}
+
+# Intel's public Coffee Lake FSP 7.0.68.41 for variant O, into blobs/fsp-7.0.68.41/
+OLD_FSP_COMMIT=3421e5ead1f336c7b3024dd8e42a9c05749e341b
+OLD_FSP_SHA256=c24b27a9b8738e8c7801c0aaf2f24a1aaed77bc803c95c149965b0ee180f91da
+old_fsp() {
+	local dst="$TOP/blobs/fsp-7.0.68.41/Fsp.fd" repo="$CB/3rdparty/fsp"
+	if [ -f "$dst" ] && echo "$OLD_FSP_SHA256  $dst" | sha256sum -c --quiet 2>/dev/null; then
+		return
+	fi
+	mkdir -p "$(dirname "$dst")"
+	git -C "$repo" cat-file -e "$OLD_FSP_COMMIT" 2>/dev/null ||
+		git -C "$repo" fetch -q --depth 1 origin "$OLD_FSP_COMMIT" ||
+		die "cannot fetch FSP 7.0.68.41 ($OLD_FSP_COMMIT)"
+	git -C "$repo" show "$OLD_FSP_COMMIT:CoffeeLakeFspBinPkg/Fsp.fd" > "$dst"
+	echo "$OLD_FSP_SHA256  $dst" | sha256sum -c --quiet ||
+		die "FSP 7.0.68.41 checksum mismatch"
 }
 
 github_reachable() {
@@ -200,6 +222,7 @@ for v in $VARIANTS; do
 		[ ! -e "$SL" ] || log "$v: note: coreboot/site-local exists and is built in"
 	fi
 	[ "$v" = V ] && vendor_fsp
+	[ "$v" = O ] && old_fsp
 	obj="$TOP/build/$v"
 	mkdir -p "$obj"
 	{

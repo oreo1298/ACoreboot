@@ -59,7 +59,7 @@ packages with apt or pacman.
 | B | SeaBIOS | FSP GOP (HDMI, DP, VGA) | legacy boot with VGA |
 | C | EDK2 (UEFI) | FSP GOP (HDMI, DP, VGA) | UEFI boot, **tested** |
 | S | as C | as C | debug only: C plus an S3-resume trace (BRINGUP.md §10) |
-| V | EDK2 (UEFI) | libgfxinit | debug only, local: S with the ASUS firmware's FSP (BRINGUP.md §10) |
+| O | as C | as C | debug only: S with Intel's older public FSP 7.0.68.41 (BRINGUP.md §10) |
 
 - **To disable the Intel ME** (verified on the board):
   - C: setup menu, Device Manager > Platform Setup Menu > Intel Management Engine.

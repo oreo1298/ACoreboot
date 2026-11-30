@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Extract the FSP-M and FSP-S binaries of the vendor firmware (local use only).
 
-The ASUS BIOS 3202 image carries Intel FSP 7.0.78.32 ($CFLFSP$), which it runs
-in dispatch mode. coreboot uses 7.0.116.32 from 3rdparty/fsp. For the S3
+The ASUS BIOS 3202 image carries Intel FSP 7.0.4E.20 ($CFLFSP$), which it runs
+in dispatch mode. coreboot uses 7.0.74.20 from 3rdparty/fsp. For the S3
 investigation (DECISIONS.md D-039) the debug variant V runs the vendor's FSP
 instead. These are vendor binaries from the owner's board image: they are
 written to blobs/ (git-ignored) and never go into the coreboot patch series.
@@ -20,7 +20,7 @@ import struct
 import sys
 
 IMAGE_ID = b"$CFLFSP$"
-EXPECTED_REV = 0x07004e20          # 7.0.78.32
+EXPECTED_REV = 0x07004e20          # 7.0.4E.20
 TYPES = {2: "M", 3: "S"}
 FVH_SIG_OFF = 0x28                  # "_FVH" in an EFI firmware volume header
 

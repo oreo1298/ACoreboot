@@ -423,9 +423,9 @@ the start of each S3 wake (DECISIONS D-037).
 (same as C plus the trace) and run `sudo scripts/s3-debug.sh`. If the board
 comes back from sleep, flash C.
 
-**Debug build V (local only).** Same as S, but with the FSP of the ASUS firmware
-(7.0.78) instead of coreboot's (7.0.116), and libgfxinit for the boot display.
-It contains ASUS binaries and stays in this repository (DECISIONS D-039).
+**Debug build O.** Same as S, but with Intel's public FSP 7.0.68.41 instead of
+7.0.74.20 (DECISIONS D-040). (Variant V, with the ASUS firmware's own FSP, does
+not boot and is not in `out/`.)
 
 **Control test under the ASUS firmware.**
 1. Turn the ME back on first: in C's setup menu, set Intel Management Engine to
