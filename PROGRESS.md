@@ -71,7 +71,7 @@ restores ./coreboot with the patch series applied.
       global reset lost the firmware log. Test 2: same with the ME enabled (D-035).
       Test 3 (variant S): hang inside FSP-M (POST 0x92) on the S3 path.
       ASUS firmware: S3 works. Diff -> fix candidate (D-036): PmcCpuC10GatePinEnable=0, six GPIO
-      pads as ASUS sets them at runtime. Next: test variant S/C with the fix; if it still fails,
-      the Super I/O differences (D-036, not applied: fan-pin safety)
+      pads as ASUS sets them at runtime. Test 4: still 0x92. Now the Super I/O as ASUS leaves it
+      at runtime (fan pins checked against the Linux nct6775 decode). Next: test 5 (variant S)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

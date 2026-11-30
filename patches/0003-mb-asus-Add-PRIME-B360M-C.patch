@@ -1,4 +1,4 @@
-From 9da23652e207d12d2b678bfd00a760cf9a8e2b2a Mon Sep 17 00:00:00 2001
+From 42fe932fe8b7eb3f9abc9b2fd5dc1309fb296436 Mon Sep 17 00:00:00 2001
 From: PRIME B360M-C port <noreply@anthropic.com>
 Date: Fri, 27 Nov 2026 02:45:02 +0000
 Subject: [PATCH 3/3] mb/asus: Add PRIME B360M-C
@@ -18,7 +18,10 @@ The port is based on the vendor firmware (BIOS 3202):
 - FSP: PmcCpuC10GatePinEnable is cleared. The vendor firmware leaves
   GPP_J1 a GPIO input, so the board does not use CPU_C10_GATE#.
 - Super I/O: the bootblock repeats the multi-function pin setup of the
-  vendor PEI module and enables UART A (COM1 header) for the console.
+  vendor PEI module and enables UART A (COM1 header) for the console. It
+  then writes the pin selection, Super I/O GPIOs and two control bits
+  that the vendor firmware sets later, with the values it leaves at
+  runtime. The fan pins the vendor firmware controls stay unchanged.
   The hardware monitor only gets its base address; fan control is left
   at the power-on defaults.
 - HDA verbs and VBT are taken verbatim from the vendor firmware.
@@ -49,7 +52,7 @@ Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
  src/mainboard/asus/b360m-c/Kconfig.name      |   4 +
  src/mainboard/asus/b360m-c/Makefile.mk       |  12 +
  src/mainboard/asus/b360m-c/board_info.txt    |   5 +
- src/mainboard/asus/b360m-c/bootblock.c       |  39 +++
+ src/mainboard/asus/b360m-c/bootblock.c       |  93 ++++++
  src/mainboard/asus/b360m-c/cfr.c             |  33 ++
  src/mainboard/asus/b360m-c/cmos.default      |   4 +
  src/mainboard/asus/b360m-c/cmos.layout       |  47 +++
@@ -62,7 +65,7 @@ Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
  src/mainboard/asus/b360m-c/include/gpio.h    |   8 +
  src/mainboard/asus/b360m-c/mainboard.c       |  32 ++
  src/mainboard/asus/b360m-c/romstage.c        |  32 ++
- 19 files changed, 1029 insertions(+)
+ 19 files changed, 1083 insertions(+)
  create mode 100644 Documentation/mainboard/asus/b360m-c.md
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig.name
@@ -360,10 +363,10 @@ index 00000000..ffc40227
 +Release year: 2018
 diff --git a/src/mainboard/asus/b360m-c/bootblock.c b/src/mainboard/asus/b360m-c/bootblock.c
 new file mode 100644
-index 00000000..a41c1d93
+index 00000000..44d1dddd
 --- /dev/null
 +++ b/src/mainboard/asus/b360m-c/bootblock.c
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,93 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +#include <bootblock_common.h>
@@ -376,6 +379,58 @@ index 00000000..a41c1d93
 +#define GLOBAL_DEV	PNP_DEV(0x2e, 0)
 +#define SERIAL_DEV	PNP_DEV(0x2e, NCT6793D_SP1)
 +#define LDN12_DEV	PNP_DEV(0x2e, NCT6793D_LDN12)
++#define ACPI_DEV	PNP_DEV(0x2e, NCT6793D_ACPI)
++#define GPIO01_DEV	PNP_DEV(0x2e, NCT6793D_WDT1_WDTMEM_GPIO01)
++#define GPIO2345_DEV	PNP_DEV(0x2e, NCT6793D_GPIO2345)
++#define GPIO678_DEV	PNP_DEV(0x2e, NCT6793D_GPIO678)
++#define GPIO_PP_OD_DEV	PNP_DEV(0x2e, NCT6793D_GPIO_PP_OD)
++
++/*
++ * Super I/O state that the vendor firmware sets after PEI, written with the
++ * values it leaves at runtime (superiotool under BIOS 3202). Following the
++ * Linux nct6775 decode of these registers, the pin selection turns the
++ * FAN4/FAN5/PWM4/PWM5 pins into other functions and adds FAN6 as an input;
++ * the fan pins the vendor firmware controls (FAN1-3, PWM1-3) are unchanged.
++ * CR2F bit 0 (VSB control) is cleared as by the vendor firmware. The
++ * hardware monitor itself is not touched. Call in configuration state.
++ */
++static void sio_vendor_runtime_config(void)
++{
++	/* GPIO2[7:6] and GPIO3[7] are outputs: set the levels first */
++	pnp_set_logical_device(GPIO2345_DEV);
++	pnp_write_config(GPIO2345_DEV, 0xe1, 0xb0);
++	pnp_write_config(GPIO2345_DEV, 0xe0, 0x3f);
++	pnp_write_config(GPIO2345_DEV, 0xe5, 0x06);
++	pnp_write_config(GPIO2345_DEV, 0xe4, 0x7f);
++	pnp_write_config(GPIO2345_DEV, 0x30, 0x0f);	/* GPIO2-5 active */
++
++	/* Input-only GPIO groups the vendor firmware activates */
++	pnp_set_logical_device(GPIO678_DEV);
++	pnp_write_config(GPIO678_DEV, 0x30, 0x02);	/* GPIO7 */
++	pnp_set_logical_device(GPIO01_DEV);
++	pnp_write_config(GPIO01_DEV, 0x30, 0x02);	/* GPIO0, WDT1 off */
++
++	pnp_set_logical_device(GPIO_PP_OD_DEV);
++	pnp_write_config(GPIO_PP_OD_DEV, 0xe1, 0xbf);
++	pnp_write_config(GPIO_PP_OD_DEV, 0xe4, 0xfa);
++
++	pnp_set_logical_device(ACPI_DEV);
++	pnp_unset_and_set_config(ACPI_DEV, 0xf2, 0, 1 << 0);
++	pnp_set_logical_device(LDN12_DEV);
++	pnp_unset_and_set_config(LDN12_DEV, 0xec, 0, 1 << 1);
++
++	/* Multi-function pin selection, last */
++	pnp_write_config(GLOBAL_DEV, 0x1b, 0x48);
++	pnp_write_config(GLOBAL_DEV, 0x1c, 0xc6);
++	pnp_write_config(GLOBAL_DEV, 0x1d, 0x06);
++	pnp_write_config(GLOBAL_DEV, 0x24, 0x00);
++	pnp_write_config(GLOBAL_DEV, 0x27, 0x11);
++	pnp_write_config(GLOBAL_DEV, 0x28, 0x10);
++	pnp_write_config(GLOBAL_DEV, 0x2b, 0x08);
++	pnp_write_config(GLOBAL_DEV, 0x2c, 0x02);
++	pnp_write_config(GLOBAL_DEV, 0x2d, 0x1a);
++	pnp_write_config(GLOBAL_DEV, 0x2f, 0x00);
++}
 +
 +void bootblock_mainboard_early_init(void)
 +{
@@ -392,6 +447,8 @@ index 00000000..a41c1d93
 +	pnp_unset_and_set_config(GLOBAL_DEV, 0x2a, 3 << 0, 0);
 +	pnp_set_logical_device(LDN12_DEV);
 +	pnp_unset_and_set_config(LDN12_DEV, 0xeb, 3 << 4, 0);
++
++	sio_vendor_runtime_config();
 +	nuvoton_pnp_exit_conf_state(GLOBAL_DEV);
 +
 +	/* COM1 header (UART A). Also routes UART A to its pins (CR 0x2a[7]). */

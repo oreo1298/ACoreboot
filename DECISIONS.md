@@ -583,5 +583,29 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   the same chip: AUXFANIN, FANOUT). Without the datasheet, changing them could
   move a fan pin, which the safety rules forbid. This is the next candidate if
   the PCH-side change does not fix S3.
-- **Test:** variant S (fix plus the CMOS trace) with `s3-debug.sh`; then C.
+- **Test 4 (variant S with these changes):** still fails. The trace's last code
+  is again 0x92 in romstage (FSP-M), and the platform power-cycles by itself.
+  Capture: `board-data/dumps/coreboot/2026-11-30-s3-test4-fix1/`. The flashed
+  banner `4700dfa13a1d-dirty` matches the build, so the changes were in effect.
+  They stay: they match the vendor runtime state.
+- **Second candidate: the Super I/O, now applied in the bootblock.**
+  - Linux's nct6775 decode of the global registers for nct6793 (the chip ID 0xd121
+    family) sets fan3-5 from CR1C bits 5-7 and pwm3-5 from CR1C bits 0-2.
+    fan6/pwm6 come from CR2D bits 1/0 (when CR2F bit 3, DSW, is clear). CR1B
+    bit 5, CR2D bit 7 and LDN 0x12 CR EB add pins.
+  - ASUS's values turn FAN4/FAN5/PWM4/PWM5 into other functions and add FAN6 as
+    an input; FAN1-3/PWM1-3 are unchanged. So matching ASUS cannot take a fan pin
+    away from a fan the vendor firmware controls.
+  - Under our firmware those PWM4/PWM5 pins were outputting fan PWM.
+  - CR2F bit 0, `vsb_ctl_en` in Linux, was left set by us and is cleared by ASUS.
+    It is a standby-power control, plausible for an S3-only failure.
+  - Written with ASUS's runtime values:
+    - CR1B/1C/1D/24/27/28/2B/2C/2D/2F;
+    - LDN 9 GPIO2-5 (GPIO2[7:6] and GPIO3[7] outputs at ASUS's levels, set
+      before their direction);
+    - LDN 7 (GPIO7) and LDN 8 (GPIO0) activated, inputs;
+    - LDN 0x0F E1/E4;
+    - LDN 0x0A F2 bit 0, LDN 0x12 EC bit 1.
+  - Still untouched: HWM (LDN 0x0B), WDT2, CIR, KBC CR F0.
+- **Test 5:** variant S again.
 
