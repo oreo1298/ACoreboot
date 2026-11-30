@@ -1,4 +1,4 @@
-From 4700dfa13a1dda931d523d565999a71aa9fb7c46 Mon Sep 17 00:00:00 2001
+From 9da23652e207d12d2b678bfd00a760cf9a8e2b2a Mon Sep 17 00:00:00 2001
 From: PRIME B360M-C port <noreply@anthropic.com>
 Date: Fri, 27 Nov 2026 02:45:02 +0000
 Subject: [PATCH 3/3] mb/asus: Add PRIME B360M-C
@@ -11,7 +11,12 @@ ASM1083 PCIe to PCI bridge.
 The port is based on the vendor firmware (BIOS 3202):
 - GPIOs: the board GPIO_INIT_CONFIG table of the vendor firmware,
   converted with util/intelp2m -p cnl-h. Like the vendor firmware, which
-  applies it early in PEI, the table is applied in the bootblock.
+  applies it early in PEI, the table is applied in the bootblock. Six
+  pads the vendor firmware changes after that table (GPP_C14 and GPP_D18
+  driven low, GPP_D20/K0/K2/K3 on RSMRST reset) are set as the vendor
+  firmware leaves them at runtime.
+- FSP: PmcCpuC10GatePinEnable is cleared. The vendor firmware leaves
+  GPP_J1 a GPIO input, so the board does not use CPU_C10_GATE#.
 - Super I/O: the bootblock repeats the multi-function pin setup of the
   vendor PEI module and enables UART A (COM1 header) for the console.
   The hardware monitor only gets its base address; fan control is left
@@ -52,12 +57,12 @@ Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
  src/mainboard/asus/b360m-c/devicetree.cb     | 173 ++++++++++
  src/mainboard/asus/b360m-c/dsdt.asl          |  27 ++
  src/mainboard/asus/b360m-c/gma-mainboard.ads |  23 ++
- src/mainboard/asus/b360m-c/gpio.c            | 321 +++++++++++++++++++
+ src/mainboard/asus/b360m-c/gpio.c            | 329 +++++++++++++++++++
  src/mainboard/asus/b360m-c/hda_verb.c        |  47 +++
  src/mainboard/asus/b360m-c/include/gpio.h    |   8 +
- src/mainboard/asus/b360m-c/mainboard.c       |  21 ++
+ src/mainboard/asus/b360m-c/mainboard.c       |  32 ++
  src/mainboard/asus/b360m-c/romstage.c        |  32 ++
- 19 files changed, 1010 insertions(+)
+ 19 files changed, 1029 insertions(+)
  create mode 100644 Documentation/mainboard/asus/b360m-c.md
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig
  create mode 100644 src/mainboard/asus/b360m-c/Kconfig.name
@@ -779,10 +784,10 @@ index 00000000..c8ecc80f
 +end GMA.Mainboard;
 diff --git a/src/mainboard/asus/b360m-c/gpio.c b/src/mainboard/asus/b360m-c/gpio.c
 new file mode 100644
-index 00000000..934a2727
+index 00000000..993d8575
 --- /dev/null
 +++ b/src/mainboard/asus/b360m-c/gpio.c
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,329 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +#include <gpio.h>
@@ -792,7 +797,9 @@ index 00000000..934a2727
 + * Pad configuration taken from the GPIO_INIT_CONFIG table of the vendor
 + * firmware (ASUS BIOS 3202, board PEIM 2accd044-284c-432f-9a1a-4cde31036c9f)
 + * and converted with `util/intelp2m -p cnl-h`. Every Cannon Point PCH-H pad
-+ * is listed in the vendor table, so every pad is listed here.
++ * is listed in the vendor table, so every pad is listed here. Pads marked
++ * "vendor runtime" are set as the vendor firmware leaves them after boot,
++ * which differs from its PEI table.
 + */
 +static const struct pad_config gpio_table[] = {
 +	/* GPP_A */
@@ -885,7 +892,8 @@ index 00000000..934a2727
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C11, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C12, NONE, RSMRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C13, NONE, PLTRST, OFF, DRIVER),
-+	PAD_CFG_GPI_TRIG_OWN(GPP_C14, NONE, PLTRST, OFF, DRIVER),
++	/* GPP_C14: vendor runtime: output low, kept through Sx */
++	PAD_CFG_GPO_GPIO_DRIVER(GPP_C14, 0, RSMRST, NONE),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C15, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C16, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_C17, NONE, PLTRST, OFF, DRIVER),
@@ -915,9 +923,11 @@ index 00000000..934a2727
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D15, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D16, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D17, NONE, PLTRST, OFF, DRIVER),
-+	PAD_CFG_GPI_TRIG_OWN(GPP_D18, NONE, PLTRST, OFF, DRIVER),
++	/* GPP_D18: vendor runtime: output low, kept through Sx */
++	PAD_CFG_GPO_GPIO_DRIVER(GPP_D18, 0, RSMRST, NONE),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D19, NONE, PLTRST, OFF, DRIVER),
-+	PAD_CFG_GPI_TRIG_OWN(GPP_D20, NONE, PLTRST, OFF, DRIVER),
++	/* GPP_D20: vendor runtime: RSMRST reset domain */
++	PAD_CFG_GPI_TRIG_OWN(GPP_D20, NONE, RSMRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D21, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_D22, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_SCI(GPP_D23, NONE, DEEP, LEVEL, INVERT),
@@ -1051,10 +1061,13 @@ index 00000000..934a2727
 +	PAD_CFG_GPI_TRIG_OWN(GPP_J11, NONE, PLTRST, OFF, DRIVER),
 +
 +	/* GPP_K */
-+	PAD_CFG_GPI_TRIG_OWN(GPP_K0, NONE, PLTRST, OFF, DRIVER),
++	/* GPP_K0: vendor runtime: RSMRST reset domain */
++	PAD_CFG_GPI_TRIG_OWN(GPP_K0, NONE, RSMRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_K1, NONE, PLTRST, OFF, DRIVER),
-+	PAD_CFG_GPI_TRIG_OWN(GPP_K2, NONE, PLTRST, OFF, DRIVER),
-+	PAD_CFG_GPI_TRIG_OWN(GPP_K3, NONE, PLTRST, OFF, DRIVER),
++	/* GPP_K2: vendor runtime: RSMRST reset domain */
++	PAD_CFG_GPI_TRIG_OWN(GPP_K2, NONE, RSMRST, OFF, DRIVER),
++	/* GPP_K3: vendor runtime: RSMRST reset domain */
++	PAD_CFG_GPI_TRIG_OWN(GPP_K3, NONE, RSMRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_K4, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_K5, NONE, PLTRST, OFF, DRIVER),
 +	PAD_CFG_GPI_TRIG_OWN(GPP_K6, NONE, PLTRST, OFF, DRIVER),
@@ -1173,15 +1186,26 @@ index 00000000..ef2a21c4
 +#endif
 diff --git a/src/mainboard/asus/b360m-c/mainboard.c b/src/mainboard/asus/b360m-c/mainboard.c
 new file mode 100644
-index 00000000..ad91d9f0
+index 00000000..159924e6
 --- /dev/null
 +++ b/src/mainboard/asus/b360m-c/mainboard.c
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,32 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +#include <commonlib/memory_info.h>
 +#include <smbios.h>
++#include <soc/ramstage.h>
 +#include <stdio.h>
++
++void mainboard_silicon_init_params(FSPS_UPD *supd)
++{
++	/*
++	 * The vendor firmware leaves GPP_J1 a GPIO input: the board does not
++	 * gate VccIO/VccSTG with CPU_C10_GATE#, so keep the FSP from claiming
++	 * the pin (its default) and from using it instead of SLP_S0#.
++	 */
++	supd->FspsConfig.PmcCpuC10GatePinEnable = 0;
++}
 +
 +/*
 + * Use the slot names printed on the board. A DIMM in DIMM_B2 is reported

@@ -540,3 +540,48 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   Diff its Super I/O (LDN 0x0A), GPIO and PMC registers against
   `before/superiotool.txt`, `inteltool-G.txt` and `inteltool-p.txt`.
 
+## D-036 S3: what the ASUS firmware sets that we did not — M (fix candidate, untested)
+
+- **Control test (2026-11-30):** under the ASUS firmware (BIOS 3202, same board, ME
+  and kernel), `s3-debug.sh` suspended to S3 and Linux was back after 35 s. The
+  hardware and kernel are fine; the difference is in our firmware.
+- **Runtime dumps under the ASUS firmware** (firmware data only):
+  `board-data/dumps/vendor/inteltool-G.txt` and `board-data/dumps/vendor/superiotool.txt`.
+  `inteltool -p` does not support B360, so there is no PMC dump.
+- **PCH GPIO differences** against the coreboot table (inteltool -G of 2026-11-27):
+  - GPP_C14, GPP_D18: ASUS drives them **low as outputs, reset domain RSMRST**
+    (0x04000200), so the level holds through Sx. Our table, copied from the PEI
+    table, had them as PLTRST inputs. The vendor changes them after PEI (DXE or
+    reference code); its ASL does not touch them.
+  - GPP_D20, K0, K2, K3: ASUS moves them to the RSMRST reset domain (still inputs).
+  - GPP_J1: ASUS leaves it a GPIO input. Under coreboot, FSP-S makes it
+    CPU_C10_GATE# (`PmcCpuC10GatePinEnable` defaults on). That UPD makes the PMC
+    gate VccIO/VccSTG with this pin instead of SLP_S0#.
+  - Harmless differences:
+    - RXEVCFG on 37 native-function pads (reference-code translation);
+    - eDP pins F19/F20/F21/I4 (ASUS switches them to eDP; no eDP connector);
+    - GPP_A12 RXDIS, set by FSP;
+    - I2S1 pads.
+- **Why J1/the PMC fits S3-only failures:**
+  - The PMC configuration FSP-S writes lives in the suspend well and survives S3.
+  - On a cold boot FSP-M runs before FSP-S has configured the PMC.
+  - On S3 resume FSP-M runs with the previous boot's PMC configuration, i.e. with
+    rail gating assigned to a pin the board does not use.
+- **Changes (board patch):**
+  1. `PmcCpuC10GatePinEnable = 0` in `mainboard_silicon_init_params()`.
+  2. The six pads above set as ASUS leaves them at runtime
+     (`scripts/gen_gpio_c.py` RUNTIME_OVERRIDES, regenerated `gpio.c`).
+  `gpio_check.py` accepts a PEI-table difference only where it matches the
+  runtime dump. `check.sh` now also compares the table against the runtime dump,
+  with the two harmless categories explained.
+- **Not changed: Super I/O.** ASUS also configures:
+  - the GPIO logical devices 7/8/9, driving GPIO2 bits 6/7 and GPIO3 bit 7;
+  - the global multi-function registers CR1B, 1C, 1D, 24, 27, 28, 2B, 2C, 2D, 2F;
+  - LDN 0x0A CR F2 bit 0, LDN 0x12 CR EC bit 1;
+  - LDN 0x0B/0x0D (HWM, WDT2).
+  The global registers include fan-pin muxing (asrock/h370m-itx_ac comments on
+  the same chip: AUXFANIN, FANOUT). Without the datasheet, changing them could
+  move a fan pin, which the safety rules forbid. This is the next candidate if
+  the PCH-side change does not fix S3.
+- **Test:** variant S (fix plus the CMOS trace) with `s3-debug.sh`; then C.
+

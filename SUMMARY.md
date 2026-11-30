@@ -95,7 +95,7 @@ each value with its source and confidence.
 | ALC887 audio (+ HDMI audio) | **codec detected and configured**; playback unverified | verbs copied from vendor |
 | PCIe x16, x1 ×2, PCI (ASM1083) | **ASM1083 enumerates (RP6)**; x1 slots on RP7/RP8 (inferred); x16 unverified | hardware lspci + SMBIOS |
 | PCIe clocks | all free-running, no CLKREQ# | safe default (mapping unknown) |
-| S3 | **broken** (C): enters S3, the RTC wakes it, then **FSP-M hangs in its S3 memory-restore path** (POST 0x92, debug variant S); the platform then power-cycles. Cause under investigation: DECISIONS D-035 | coreboot/FSP |
+| S3 | **broken** (C): enters S3, the RTC wakes it, then **FSP-M hangs in its S3 memory-restore path** (POST 0x92, debug variant S); the platform then power-cycles. S3 works under the ASUS firmware; fix candidate in the current build (CPU_C10_GATE# off, GPIOs as ASUS sets them at runtime), untested: DECISIONS D-035, D-036 | coreboot/FSP |
 | COM2, LPT, PS/2 | implemented, unverified | vendor DSDT resources |
 | Other Super I/O LDNs (ACPI, GPIO/WDT, deep sleep, port-80 UART) | left untouched (power-on state) | not exposed by the driver |
 | Fan control / HWM | not implemented (power-on defaults) | safety rule: no vendor fan values |
@@ -128,12 +128,12 @@ Also note:
 From `out/SHA256SUMS`.
 
 ```
-b299a73840d9f905bcbcc447196d7f86835c16ba19d52fa3a037f8a113537763  asus_prime-b360m-c_A_seabios_libgfxinit.rom
-4c6ce80f1e2dcb0cec4aa06ff630a60c49971fc28e00dc7ee7fed0e4905e788e  asus_prime-b360m-c_B_seabios_fspgop.rom
-24e21d8b60b75b56bcafdea31c3ad9811473dbda09d8bcdb627aa4cf3ff61d1b  asus_prime-b360m-c_C_edk2_fspgop.rom
-7c1bbd9c73d58357bcd56d5fb2e080eec722dd150587a21faf738d724f35668e  asus_prime-b360m-c_A_seabios_libgfxinit.bios-region.bin
-f46704aa4eb884be24ab3705ecaab876db5c4b06d19ebd5acff06e140fd51282  asus_prime-b360m-c_B_seabios_fspgop.bios-region.bin
-31d290c79e21699861096d6e1e8b271e315f7ce40dda5bcd84073a8b56c147ad  asus_prime-b360m-c_C_edk2_fspgop.bios-region.bin
+30c57a909e779b624f2b04f5d5091bb24360f787a46166028a013d51906c1386  asus_prime-b360m-c_A_seabios_libgfxinit.rom
+85e02336554e8d31461af772552b81280fecf3eb261bff9395942a3ac52c9218  asus_prime-b360m-c_B_seabios_fspgop.rom
+0eb9d4cd517a5767d40ebecb7a38ee2ac7abc5be90bad257c809cdfce8fcf316  asus_prime-b360m-c_C_edk2_fspgop.rom
+72f2d969ee431c1f9eb7c1815b8d4d4a5b6924d3113e1fff51343f9502446d08  asus_prime-b360m-c_A_seabios_libgfxinit.bios-region.bin
+c9f52cb1cc350101e7d49f56e30ff84c3d1664ad2341c0c036562c397e869f20  asus_prime-b360m-c_B_seabios_fspgop.bios-region.bin
+7e5b95bf6e8559ca949b9d163f2c5a0b5cee6c189927bfaf7fcb44e62f8b12a1  asus_prime-b360m-c_C_edk2_fspgop.bios-region.bin
 ```
 
 ## Read first

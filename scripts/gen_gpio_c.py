@@ -7,6 +7,10 @@ always emits ACPI ownership. The vendor table says GpioHostOwnGpio for
 every GPIO-mode input; this script restores that (DRIVER ownership) from
 gpio_vendor_expected.json, wraps long lines and adds pad function names.
 
+A few pads are reconfigured by the vendor firmware after its PEI table;
+RUNTIME_OVERRIDES replaces them with what the vendor firmware has set at
+runtime (board-data/dumps/vendor/inteltool-G.txt, DECISIONS.md D-036).
+
 Usage: gen_gpio_c.py <intelp2m gpio.h> <gpio_vendor_expected.json> <out gpio.c>
 """
 import json
@@ -22,7 +26,9 @@ HEADER = """/* SPDX-License-Identifier: GPL-2.0-only */
  * Pad configuration taken from the GPIO_INIT_CONFIG table of the vendor
  * firmware (ASUS BIOS 3202, board PEIM 2accd044-284c-432f-9a1a-4cde31036c9f)
  * and converted with `util/intelp2m -p cnl-h`. Every Cannon Point PCH-H pad
- * is listed in the vendor table, so every pad is listed here.
+ * is listed in the vendor table, so every pad is listed here. Pads marked
+ * "vendor runtime" are set as the vendor firmware leaves them after boot,
+ * which differs from its PEI table.
  */
 static const struct pad_config gpio_table[] = {
 """
@@ -36,6 +42,23 @@ void mainboard_configure_gpios(void)
 """
 
 MAX_COLS = 96
+
+# Pads the vendor firmware changes after applying its PEI table: the value
+# here is what an inteltool -G dump under BIOS 3202 shows at runtime.
+RUNTIME_OVERRIDES = {
+    "GPP_C14": ("PAD_CFG_GPO_GPIO_DRIVER(GPP_C14, 0, RSMRST, NONE),",
+                "vendor runtime: output low, kept through Sx"),
+    "GPP_D18": ("PAD_CFG_GPO_GPIO_DRIVER(GPP_D18, 0, RSMRST, NONE),",
+                "vendor runtime: output low, kept through Sx"),
+    "GPP_D20": ("PAD_CFG_GPI_TRIG_OWN(GPP_D20, NONE, RSMRST, OFF, DRIVER),",
+                "vendor runtime: RSMRST reset domain"),
+    "GPP_K0": ("PAD_CFG_GPI_TRIG_OWN(GPP_K0, NONE, RSMRST, OFF, DRIVER),",
+               "vendor runtime: RSMRST reset domain"),
+    "GPP_K2": ("PAD_CFG_GPI_TRIG_OWN(GPP_K2, NONE, RSMRST, OFF, DRIVER),",
+               "vendor runtime: RSMRST reset domain"),
+    "GPP_K3": ("PAD_CFG_GPI_TRIG_OWN(GPP_K3, NONE, RSMRST, OFF, DRIVER),",
+               "vendor runtime: RSMRST reset domain"),
+}
 
 
 def width(s):
@@ -91,6 +114,9 @@ def main(src, expected_json, dst):
             else:
                 sys.exit("%s: cannot express DRIVER ownership with %s" % (pad, m.group(1)))
         comment = "\t/* %s - %s */" % (pad, e["func"]) if e["func"] != "GPIO" else None
+        if pad in RUNTIME_OVERRIDES:
+            line, why = RUNTIME_OVERRIDES[pad]
+            comment = "\t/* %s: %s */" % (pad, why)
         if comment:
             body.append(comment)
         if width("\t" + line) > MAX_COLS:

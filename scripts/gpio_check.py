@@ -113,6 +113,23 @@ def parse_inteltool(path):
     return pads
 
 
+# eDP panel-control pins: the vendor reference code switches them to their
+# native function at runtime; this desktop board has no eDP connector.
+EDP_PADS = {"GPP_F19", "GPP_F20", "GPP_F21", "GPP_I4"}
+
+
+def explain_dump(pad, reg, bits, cb_val, ref_val):
+    """Explanation for a difference against a vendor runtime inteltool dump."""
+    pmode = (cb_val >> 10) & 7
+    if reg == 0 and not bits & ~(0x3 << 25) and pmode != 0:
+        return "RXEVCFG of a native-function pad: the vendor reference code writes " \
+               "'drive 0', coreboot's PAD_CFG_NF leaves 0; unused in native mode"
+    if reg == 0 and not bits & ~(0x7 << 10) and pad in EDP_PADS and pmode == 0:
+        return "eDP pin: the vendor reference code selects the eDP function, the board " \
+               "has no eDP connector; coreboot keeps the PEI table's GPIO input"
+    return None
+
+
 def explain_vendor(pad, e, reg, bits, cb_val):
     """Explanation for a coreboot-written field the vendor table leaves at default."""
     if reg == 0 and bits & (0x3 << 25) and e["vendor_cfg"][0] & 0x1f == 1:
@@ -131,6 +148,9 @@ def main():
                     help="gpio.o from a coreboot build (default: build/<A|B|D|C>/bootblock/...)")
     ap.add_argument("--expected", default=os.path.join(TOP, "board-data/dumps/gpio_vendor_expected.json"))
     ap.add_argument("--dump", help="inteltool -G output taken under the vendor firmware")
+    ap.add_argument("--runtime", default=os.path.join(TOP, "board-data/dumps/vendor/inteltool-G.txt"),
+                    help="vendor runtime inteltool -G dump: in vendor-table mode, a field that "
+                         "differs from the PEI table but matches this dump is explained")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
     cb = a.coreboot
@@ -143,6 +163,7 @@ def main():
     table = compile_table(cb, gpio_o)
     exp = json.load(open(a.expected))["pads"]
     dump = parse_inteltool(a.dump) if a.dump else None
+    runtime = parse_inteltool(a.runtime) if not a.dump and os.path.exists(a.runtime) else None
 
     unexplained, explained, seen = [], [], set()
     for pad, cfg0, cfg1, lock in table:
@@ -158,7 +179,10 @@ def main():
             r0, r1 = dump[name]
             for reg, cbv, ref, mask in ((0, dw0, r0, DW0_MASK & ~RO_DW0), (1, dw1, r1, DW1_MASK & ~RO_DW1)):
                 d = (cbv ^ ref) & mask
-                if d:
+                why = explain_dump(name, reg, d, cbv, ref) if d else None
+                if why:
+                    explained.append("%s DW%d %s: %s" % (name, reg, field_names(reg, d), why))
+                elif d:
                     unexplained.append("%s DW%d %s: coreboot 0x%08x, dump 0x%08x" %
                                        (name, reg, field_names(reg, d), cbv & mask, ref & mask))
             continue
@@ -169,7 +193,12 @@ def main():
         for reg, cbv, ref, vmask, cmask in ((0, dw0, e["dw0"], e["mask0"], DW0_MASK),
                                             (1, dw1, e["dw1"], e["mask1"], DW1_MASK)):
             d = (cbv ^ ref) & vmask & cmask
-            if d:
+            rt = runtime.get(name) if runtime else None
+            if d and rt is not None and not (cbv ^ rt[reg]) & d:
+                explained.append("%s DW%d %s: matches the vendor firmware at runtime "
+                                 "(it changes the pad after its PEI table)"
+                                 % (name, reg, field_names(reg, d)))
+            elif d:
                 unexplained.append("%s DW%d %s: coreboot 0x%08x, vendor 0x%08x" %
                                    (name, reg, field_names(reg, d), cbv & vmask, ref & vmask))
             nd = vmask & ~cmask

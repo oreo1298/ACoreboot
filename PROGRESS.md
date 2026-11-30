@@ -70,6 +70,8 @@ restores ./coreboot with the patch series applied.
 - [ ] BUG: S3 resume fails. Test 1: CPU hangs after the RTC wake, before Linux runs; the
       global reset lost the firmware log. Test 2: same with the ME enabled (D-035).
       Test 3 (variant S): hang inside FSP-M (POST 0x92) on the S3 path.
-      Next: the same test under the ASUS firmware (does S3 work? diff SIO/GPIO/PMC registers)
+      ASUS firmware: S3 works. Diff -> fix candidate (D-036): PmcCpuC10GatePinEnable=0, six GPIO
+      pads as ASUS sets them at runtime. Next: test variant S/C with the fix; if it still fails,
+      the Super I/O differences (D-036, not applied: fan-pin safety)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 
