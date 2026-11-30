@@ -74,6 +74,8 @@ restores ./coreboot with the patch series applied.
       pads as ASUS sets them at runtime. Test 4: still 0x92. Now the Super I/O as ASUS leaves it
       at runtime (fan pins checked against the Linux nct6775 decode). Test 5: still 0x92.
       Reset causes: host reset timed out (CPU wedged) -> DRAM state across S3 suspected (D-037).
-      Next: test 6, S with a PMC snapshot at wake (MEM_SR, DRAM_RESET_CTL) + pmc_dump.py
+      Test 6: at wake MEM_SR=1, DRAM_RESET_CTL=1, no power failure; still 0x92. ASUS PMC diff:
+      LAN PHY power, SLP widths, GPE map, two undocumented regs (D-037).
+      Next: S3 with a single DIMM (flex-mode dual channel not yet ruled out)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

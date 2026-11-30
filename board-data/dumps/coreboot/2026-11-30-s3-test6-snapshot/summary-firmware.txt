@@ -1,0 +1,44 @@
+Test 20261130-133935, sleep mode: deep, RTC wake after 30 s
+Stage reached before the reset: suspending
+=> Linux did not come back: the firmware or the early kernel resume hung.
+
+--- heartbeat
+no RESUMED line: Linux never ran again after suspending
+suspend started: 1796067576  last heartbeat: 1796067585
+
+--- S3 trace (CMOS 0x7d-0x7f; written only by the debug build, variant S)
+attempts before: 0x02  after: 0x03  last code: 0x92 in romstage
+=> Last POST code of the wake attempt: 0x92 POSTCODE_FSP_MEMORY_INIT (romstage)
+   Power-management state at the start of the wake (romstage, before FSP-M):
+   GEN_PMCON_A 0x60a01409  MEM_SR(21)=1 DISB(23)=1 PWR_FLR(14)=0 SUS_PWR_FLR(16)=0
+   GEN_PMCON_B 0x00000200  PM_CFG 0x008a0000
+   PM_CFG2 0x04000000  DRAM_RESET_CTL(26)=1 (1 = DRAM_RESET# released, 0 = asserted)
+   S3_PWRGATE_POL 0x00000000  DSX_CFG 0x00000000
+   0x92: inside FSP-M (memory init, S3 path)
+
+--- firmware log: /home/test/ACoreboot/s3-debug/20261130-133935/after-reset/cbmem-console.txt
+boots in the log: 1
+[DEBUG]  GEN_PMCON: 61801409 00000200
+[DEBUG]  GBLRST_CAUSE: 00000400 00050005
+[DEBUG]  HPR_CAUSE0: 00000002
+[DEBUG]  PM1_STS: WAK RTC 
+[DEBUG]  prev_sleep_state 5 (S5)
+[DEBUG]  PM1_STS: RTC 
+boot 1 GEN_PMCON_A 61801409: GBL_RST_STS
+GBL_RST_STS: a global reset with power cycle happened. It clears RAM, so
+the firmware log of anything before it is gone. A Reset press while the
+CPU is hung becomes a global reset after 4 s.
+
+No S3 resume in the firmware log (prev_sleep_state 3 not found).
+
+--- answers
+Q: 1. While it was asleep, did the fans and the power LED turn off? (yes/no/blinking/unsure)
+A: all same as last run
+Q: 2. Did it wake by itself after 30 s, or did you press the power button? (self/button/never)
+A: 
+Q: 3. After waking: fans on? any picture or monitor 'no signal'? keyboard Caps Lock LED working?
+A: 
+Q: 4. How did you restart it: the case Reset button, or by holding power? (reset/power)
+A: 
+Q: 5. Anything else you noticed?
+A: 

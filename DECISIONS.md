@@ -645,4 +645,32 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - MEM_SR = 0: self-refresh entry failed at S3 entry.
   - DRAM_RESET_CTL = 0: the DIMMs were reset during S3.
   - Both fine: DRAM power during S3, or something inside FSP-M.
+- **Test 6 (variant S with the PMC snapshot):**
+  - Capture: `board-data/dumps/coreboot/2026-11-30-s3-test6-snapshot/`.
+  - Still 0x92. The snapshot at the start of the wake (romstage, before FSP-M):
+    - GEN_PMCON_A 0x60a01409: **MEM_SR = 1**, DISB = 1, no PWR_FLR or SUS_PWR_FLR;
+    - **PM_CFG2 0x04000000: DRAM_RESET_CTL = 1** (released);
+    - S3_PWRGATE_POL = 0, DSX_CFG = 0, PM_CFG 0x008a0000.
+  - So self-refresh entry was acknowledged and the PCH kept DRAM_RESET# released.
+    DRAM power during S3 cannot be seen from here.
+- **ASUS control with PMC dumps:** S3 works again. Dumps in
+  `board-data/dumps/vendor/pmc.txt` and `pmc-after-resume.txt`. Configuration
+  differences against coreboot (counters and status bits left out):
+  - GEN_PMCON_A bits 27-29 (SX_PP_EN, AG3_PP_EN, DSX_PP_DIS): ASUS keeps the LAN
+    PHY powered in Sx (Wake-on-LAN). Bits 11:10 SLP_S3 min width: ASUS 50 ms, ours
+    1 ms. Bits 5:4 SLP_S4 min width differ too.
+  - GEN_PMCON_B: ASUS sets WOL_EN_OVRD and BIOS_PCI_EXP_EN; we set ACPI_BASE_LOCK.
+  - PM_CFG bits 19:16 SLP_SUS#/SLP_A# min widths: ASUS 2 s, ours 98 ms.
+  - DSX_CFG bit 0 (LAN wake in DeepSx): ASUS 1. ACPI_TMR_CTL: ASUS disables the
+    ACPI timer.
+  - GPIO_CFG (CNP 0x1920): GPE0 group mapping, ASUS DW1 = GPP_D (D23 SCI), ours
+    GPP_K.
+  - PMSYNC_TPR_CFG bit 31 (we lock it), ACTL bit 8.
+  - 0x1B68 (ASUS 0x9001) and 0x1B80 (ASUS 0x88458845): not documented for
+    SPT/CNP, ours 0.
+  None of these is evidently about DRAM retention or FSP-M's S3 path.
+- **FSP:** coreboot uses CoffeeLakeFspBinPkg image revision 0x07007420 (7.0.116.32).
+  The ASUS BIOS uses its own Intel reference code.
+- **Not yet isolated:** the owner runs mixed DIMMs (16 GiB in DIMM_A2, 4 GiB in
+  DIMM_B2), an asymmetric (flex-mode) dual channel. Next test: S3 with one DIMM.
 
