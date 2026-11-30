@@ -517,8 +517,26 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - The code sits outside the upstream patch series. build.sh installs it in the
     coreboot tree (site-local/ plus src/s3trace-debug/) for S only, then
     removes it.
-- **Next tests:**
-  1. Variant S with `s3-debug.sh`: where does the wake stop?
-  2. The same script under the ASUS firmware: does S3 work there, and what are its
-     Super I/O, GPIO and PM register values?
+- **Test 3 (variant S, ME enabled):**
+  - Capture, firmware data only: `board-data/dumps/coreboot/2026-11-30-s3-test3-variantS/`.
+  - S3 trace: attempt counter 0 -> 1, last POST code **0x92
+    (POSTCODE_FSP_MEMORY_INIT) in romstage**. coreboot found the MRC data (with
+    none, memory_init.c would have reset before posting 0x92), set
+    BootMode = S3 resume, called FspMemoryInit, and it never returned
+    (no 0x98 / POSTCODE_FSP_MEMORY_EXIT).
+  - The board then power-cycled by itself and booted normally.
+  - With the ME disabled (test 1) the board hung until Reset. With it enabled
+    (tests 2, 3) the platform reset itself. The hang is inside FSP-M's S3
+    memory-restore path, apparently before FSP-M reports DRAM-init-done to the ME.
+- **Status:** coreboot reaches FSP-M correctly on S3, so the kernel and the
+  OS-side ACPI are ruled out.
+- **Candidates:**
+  - memory or power state across S3 (DRAM supply or reset in S3, Super I/O
+    power-control registers that the ASUS firmware sets and we don't);
+  - an FSP-M S3 requirement this board doesn't meet.
+  The memory UPDs equal asrock/h370m-itx_ac's, where S3 works. The differences
+  are board-side: GPIO table, Super I/O, 2DPC slots.
+- **Next test:** the ASUS-firmware control (BRINGUP §10). Does S3 work there?
+  Diff its Super I/O (LDN 0x0A), GPIO and PMC registers against
+  `before/superiotool.txt`, `inteltool-G.txt` and `inteltool-p.txt`.
 

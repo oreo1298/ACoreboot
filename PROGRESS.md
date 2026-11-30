@@ -69,6 +69,7 @@ restores ./coreboot with the patch series applied.
       per-slot DIMM test, x1 slot cards, DP (BRINGUP §6)
 - [ ] BUG: S3 resume fails. Test 1: CPU hangs after the RTC wake, before Linux runs; the
       global reset lost the firmware log. Test 2: same with the ME enabled (D-035).
-      Next: variant S (S3 POST-code trace in CMOS) + s3-debug.sh; then the ASUS-firmware control
+      Test 3 (variant S): hang inside FSP-M (POST 0x92) on the S3 path.
+      Next: the same test under the ASUS firmware (does S3 work? diff SIO/GPIO/PMC registers)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

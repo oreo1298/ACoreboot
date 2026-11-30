@@ -1,0 +1,12 @@
+$ /home/test/ACoreboot/coreboot/util/inteltool/inteltool -p
+CPU: ID 0x906ed, Processor Type 0x0, Family 0x6, Model 0x9e, Stepping 0xd
+Northbridge: 8086:3ec2 (unknown)
+Southbridge: 8086:a308 (B360)
+IGD: 8086:3e98 (Intel(R) UHD Graphics 630)
+
+========== ACPI/PMC =========
+
+Error: Dumping PMBASE on this southbridge is not (yet) supported.
+
+
+[exit 0]

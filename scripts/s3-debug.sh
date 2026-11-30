@@ -382,6 +382,7 @@ finish_after_reset() {
 
 	echo
 	echo "A few questions (press Enter to skip one):"
+	: > "$OUT/answers.txt"
 	ask Q1 "1. While it was asleep, did the fans and the power LED turn off? (yes/no/blinking/unsure)"
 	ask Q2 "2. Did it wake by itself after ${WAIT:-30} s, or did you press the power button? (self/button/never)"
 	ask Q3 "3. After waking: fans on? any picture or monitor 'no signal'? keyboard Caps Lock LED working?"

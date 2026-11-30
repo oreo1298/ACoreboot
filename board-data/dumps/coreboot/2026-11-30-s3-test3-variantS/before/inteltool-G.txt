@@ -1,0 +1,10 @@
+$ /home/test/ACoreboot/coreboot/util/inteltool/inteltool -G
+Error mapping SBREG_BAR: Operation not permitted
+CPU: ID 0x906ed, Processor Type 0x0, Family 0x6, Model 0x9e, Stepping 0xd
+Northbridge: 8086:3ec2 (unknown)
+Southbridge: 8086:a308 (B360)
+IGD: 8086:3e98 (Intel(R) UHD Graphics 630)
+SBREG_BAR = 0xfd000000 (MEM)
+
+Error mapping physical memory 0xfd000000[0x1000000]
+[exit 1]
