@@ -415,6 +415,10 @@ follows a hang.
 3. The summary's "S3 trace" section names the last code reached. S is for
    debugging only: go back to C afterwards.
 
+The script also dumps the PMC registers (`scripts/pmc_dump.py`, read-only; needs
+`iomem=relaxed`). Variant S additionally records the power-management state at
+the start of each S3 wake (DECISIONS D-037).
+
 **Current fix candidate (D-036).** A, B, C and S include it. To test, flash S
 (same as C plus the trace) and run `sudo scripts/s3-debug.sh`. If the board
 comes back from sleep, flash C.

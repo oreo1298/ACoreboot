@@ -184,6 +184,36 @@ postcode_name() {
 		awk '{ print $2 }' | paste -sd/ -
 }
 
+# Little-endian bytes b0 b1 b2 b3 (hex) to 0xb3b2b1b0
+w() { echo "0x${4}${3}${2}${1}"; }
+
+# Decode the power-management snapshot (upper CMOS 0x80-0x98) of the S3 build.
+s3trace_snapshot() {	# <cmos dump> <attempt count, hex>
+	local b
+	b=$(awk -F' [|] ' '$1 ~ /^ *0*(80|90)$/ { printf "%s ", $2 }' "$1" 2> /dev/null)
+	# shellcheck disable=SC2086
+	set -- $b "$2"
+	[ $# -ge 26 ] || { echo "   (no upper-CMOS snapshot)"; return; }
+	local cnt=${!#}
+	local pmcon_a pmcon_b pm_cfg pm_cfg2 s3pol dsx snap
+	pmcon_a=$(w "$1" "$2" "$3" "$4"); pmcon_b=$(w "$5" "$6" "$7" "$8")
+	pm_cfg=$(w "$9" "${10}" "${11}" "${12}"); pm_cfg2=$(w "${13}" "${14}" "${15}" "${16}")
+	s3pol=$(w "${17}" "${18}" "${19}" "${20}"); dsx=$(w "${21}" "${22}" "${23}" "${24}")
+	snap=${25}
+	if [ "$snap" != "$cnt" ]; then
+		echo "   (power-management snapshot belongs to attempt 0x$snap, not 0x$cnt)"
+		return
+	fi
+	echo "   Power-management state at the start of the wake (romstage, before FSP-M):"
+	echo "   GEN_PMCON_A $pmcon_a  MEM_SR(21)=$(( (pmcon_a >> 21) & 1 ))" \
+		"DISB(23)=$(( (pmcon_a >> 23) & 1 )) PWR_FLR(14)=$(( (pmcon_a >> 14) & 1 ))" \
+		"SUS_PWR_FLR(16)=$(( (pmcon_a >> 16) & 1 ))"
+	echo "   GEN_PMCON_B $pmcon_b  PM_CFG $pm_cfg"
+	echo "   PM_CFG2 $pm_cfg2  DRAM_RESET_CTL(26)=$(( (pm_cfg2 >> 26) & 1 ))" \
+		"(1 = DRAM_RESET# released, 0 = asserted)"
+	echo "   S3_PWRGATE_POL $s3pol  DSX_CFG $dsx"
+}
+
 s3trace_summary() {	# <cmos dump before> <cmos dump after>
 	local c0 c1 code st _x where
 	read -r c0 _x _x <<< "$(s3trace_bytes "$1")"
@@ -204,6 +234,7 @@ s3trace_summary() {	# <cmos dump before> <cmos dump after>
 		return
 	fi
 	echo "=> Last POST code of the wake attempt: 0x$code $(postcode_name "$code") ($where)"
+	s3trace_snapshot "$2" "$c1"
 	case $code in
 	92) echo "   0x92: inside FSP-M (memory init, S3 path)" ;;
 	93) echo "   0x93: inside FSP-S (silicon init)" ;;
@@ -243,6 +274,7 @@ collect_baseline() {
 	[ -n "$SUPERIOTOOL" ] && run "$d" superiotool "$SUPERIOTOOL" -dV
 	run_fn "$d" options coreboot_options
 	cmos_dump "$d"
+	run "$d" pmc python3 -I "$TOP/scripts/pmc_dump.py"
 	run_sh "$d" journal-boots 'journalctl --list-boots --no-pager | tail -n 10'
 	# Earlier boots may hold the failed suspend the owner already saw.
 	run_sh "$d" journal-sleep-earlier 'for b in -1 -2 -3 -4 -5; do echo "=== boot $b"; journalctl -b "$b" --no-pager -o short-monotonic 2>&1 | grep -E -i "PM: |suspend|resume|ACPI: (PM|Waking|Preparing)|sleep" | tail -n 60; done'
@@ -379,6 +411,7 @@ finish_after_reset() {
 	run_fn "$d" power power_files
 	[ -n "$INTELTOOL" ] && run "$d" inteltool-p "$INTELTOOL" -p
 	cmos_dump "$d"
+	run "$d" pmc python3 -I "$TOP/scripts/pmc_dump.py"
 
 	echo
 	echo "A few questions (press Enter to skip one):"
@@ -524,6 +557,7 @@ run_fn "$d" power power_files
 run "$d" lspci lspci -nnvvv
 [ -n "$INTELTOOL" ] && run "$d" inteltool-p "$INTELTOOL" -p
 cmos_dump "$d"
+run "$d" pmc python3 -I "$TOP/scripts/pmc_dump.py"
 sleep 3
 kill "$HB_PID" 2> /dev/null
 [ -n "$MODE" ] && [ "$MODE" != "$OLD_MODE" ] && echo "$OLD_MODE" > /sys/power/mem_sleep

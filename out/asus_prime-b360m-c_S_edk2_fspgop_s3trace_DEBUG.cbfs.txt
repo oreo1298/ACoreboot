@@ -3,15 +3,15 @@ Name                           Offset     Type           Size   Comp
 cbfs_master_header             0x0        cbfs header        32 none
 cpu_microcode_blob.bin         0x80       microcode      424960 none
 intel_fit                      0x67cc0    intel_fit          80 none
-fallback/romstage              0x67d40    stage           76744 none
-fallback/ramstage              0x7a980    stage          127808 LZMA (285248 decompressed)
-config                         0x99d40    raw              4321 LZMA (15559 decompressed)
-revision                       0x9ae80    raw               768 none
-build_info                     0x9b1c0    raw                91 none
-fallback/dsdt.aml              0x9b240    raw              8677 none
-vbt.bin                        0x9d480    raw              1171 LZMA (4449 decompressed)
-cmos_layout.bin                0x9d980    cmos_layout       776 none
-(empty)                        0x9dcc0    null              740 none
+fallback/romstage              0x67d40    stage           76968 none
+fallback/ramstage              0x7aa80    stage          127812 LZMA (285248 decompressed)
+config                         0x99e40    raw              4319 LZMA (15553 decompressed)
+revision                       0x9af80    raw               762 none
+build_info                     0x9b2c0    raw                91 none
+fallback/dsdt.aml              0x9b340    raw              8677 none
+vbt.bin                        0x9d580    raw              1171 LZMA (4449 decompressed)
+cmos_layout.bin                0x9da80    cmos_layout       776 none
+(empty)                        0x9ddc0    null              484 none
 fspm.bin                       0x9dfc0    fsp            557056 none
 fsps.bin                       0x126000   fsp            179155 LZMA (217088 decompressed)
 fallback/postcar               0x151c40   stage           23688 none

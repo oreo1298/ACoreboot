@@ -72,6 +72,8 @@ restores ./coreboot with the patch series applied.
       Test 3 (variant S): hang inside FSP-M (POST 0x92) on the S3 path.
       ASUS firmware: S3 works. Diff -> fix candidate (D-036): PmcCpuC10GatePinEnable=0, six GPIO
       pads as ASUS sets them at runtime. Test 4: still 0x92. Now the Super I/O as ASUS leaves it
-      at runtime (fan pins checked against the Linux nct6775 decode). Next: test 5 (variant S)
+      at runtime (fan pins checked against the Linux nct6775 decode). Test 5: still 0x92.
+      Reset causes: host reset timed out (CPU wedged) -> DRAM state across S3 suspected (D-037).
+      Next: test 6, S with a PMC snapshot at wake (MEM_SR, DRAM_RESET_CTL) + pmc_dump.py
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

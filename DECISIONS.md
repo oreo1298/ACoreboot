@@ -609,3 +609,40 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - Still untouched: HWM (LDN 0x0B), WDT2, CIR, KBC CR F0.
 - **Test 5:** variant S again.
 
+## D-037 S3: the CPU wedges inside FSP-M; DRAM state across S3 is the suspect (open)
+
+- **Test 5** (variant S with the PCH GPIO, C10-gate and Super I/O changes; capture
+  `board-data/dumps/coreboot/2026-11-30-s3-test5-sio/`):
+  - Still 0x92 (inside FSP-M); the board power-cycles by itself.
+  - The runtime state now matches the ASUS dumps, apart from registers left alone
+    on purpose (HWM, WDT2, CIR, KBC F0), status bits, the eDP pins and GPP_A12.
+    So the visible GPIO and Super I/O state is not the cause.
+- **Reset causes**, decoded with the 100-series PCH datasheet vol. 2 (332691)
+  GBLRST_CAUSE0/1 layout. The 300-series volume 2 was not available, so this is
+  an assumption.
+  - GBLRST_CAUSE0 bit 12 SYSPWR_FLR (test 1: the owner pulled power), bit 10
+    PMC_GRST, bit 6 ME_GBL. Test 5, taken right after a flash (these bits are
+    sticky until DSW_PWROK drops), shows only PMC_GRST.
+  - GBLRST_CAUSE1 bit 0 HOST_RESET_TIMEOUT and bit 2 HOST_RST_PROM: a host
+    reset was requested, the timer for it ran out without the CPU completing it,
+    and it was promoted to a global reset.
+  - So the CPU was wedged hard inside FSP-M, typically by a memory access that
+    never completes. That points at DRAM state across S3 (self-refresh, DRAM
+    reset, or power) rather than at a firmware loop.
+- **Registers that decide DRAM state across S3** (same datasheet):
+  - GEN_PMCON_A bit 21 MEM_SR: set if DRAM should have stayed in self-refresh
+    through the last transition (CPU handshake at S3 entry).
+  - PM_CFG2 (SPT 0x3C, so CNP PWRMBASE + 0x183C) bit 26 DRAM_RESET_CTL:
+    0 = PCH DRAM_RESET# asserted, 1 = released. Hardware clears it when SLP_S4#
+    goes low; BIOS sets it.
+  - coreboot does not touch PM_CFG2. FSP-M sets it on a cold boot.
+- **Debug build:** variant S now also stores, at the first traced point in romstage
+  (before FSP-M), GEN_PMCON_A/B, PM_CFG, PM_CFG2, S3_PWRGATE_POL and DSX_CFG in
+  upper CMOS 0x80-0x98. `s3-debug.sh` decodes MEM_SR and DRAM_RESET_CTL from it.
+  `scripts/pmc_dump.py` (read-only /dev/mem, PWRMBASE + 0x1000-0x1FFF) is part of
+  every capture, so ASUS and coreboot PMC settings can be compared.
+- **Next:** test 6 with this S.
+  - MEM_SR = 0: self-refresh entry failed at S3 entry.
+  - DRAM_RESET_CTL = 0: the DIMMs were reset during S3.
+  - Both fine: DRAM power during S3, or something inside FSP-M.
+
