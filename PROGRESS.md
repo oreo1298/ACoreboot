@@ -79,6 +79,7 @@ restores ./coreboot with the patch series applied.
       One DIMM also failed before (owner). FSP diff: ASUS FSP 7.0.4E.20 lacks DDR4 TCR
       (Ddr4SkipRefreshEn), on by default in coreboot's 7.0.74.20 -> disabled (D-038). Test 7: still 0x92.
       Test 8: variant V (vendor FSP 7.0.4E.20) does not boot (dispatch-mode build, D-039).
-      Next: test 9 with variant O = Intel's public FSP 7.0.68.41 (D-040)
+      Test 9: variant O (FSP 7.0.68.41) boots, S3 still 0x92 -> FSP version ruled out.
+      Status and options: D-041. Next: s2idle as a workaround (s3-debug.sh --mode s2idle)
 - [x] DIMM_A2 confirmed by the owner (16 GiB stick) -> A2 = SPD 0x51
 

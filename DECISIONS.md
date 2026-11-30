@@ -763,4 +763,41 @@ Confidence: **H** high (vendor firmware is unambiguous, or Intel docs/spec),
   - O resumes: a regression between 7.0.68.41 and 7.0.74.20. The board could pin
     7.0.68.41 in local builds, and it would be worth reporting.
   - O hangs at 0x92 too: the version is unlikely to be the cause.
+- **Test 9 (variant O; capture `board-data/dumps/coreboot/2026-11-30-s3-test9-fsp6841/`):**
+  - O boots normally; the FSP version HOB reports "Reference Code - CPU =
+    7.0.68.41".
+  - S3 still ends at 0x92 in FSP-M, with the same clean snapshot.
+  - **The FSP version is not the cause** (7.0.74.20 and 7.0.68.41 behave the
+    same).
+
+## D-041 S3 status after nine tests (open)
+
+- **Ruled out:**
+  - the kernel (coreboot never hands over);
+  - DIMM count and mix;
+  - ME enabled or disabled;
+  - PCH GPIO and Super I/O runtime state (now identical to the vendor's);
+  - CPU_C10_GATE#;
+  - DRAM_RESET# and self-refresh entry (MEM_SR) at wake;
+  - deep-S3 power gating (S3_PWRGATE_POL 0);
+  - DDR4 TCR;
+  - FSP 7.0.74.20 vs 7.0.68.41.
+- **Known:**
+  - Every wake reaches FSP-M in S3 boot mode with valid MRC data.
+  - FSP-M wedges the CPU hard: a host reset times out and is promoted to a
+    global reset.
+  - The same hardware and kernel resume under the vendor firmware.
+- **Remaining candidates, none testable from software here:**
+  - DRAM power during S3, if the vendor firmware sets something at S3 entry in
+    SMM (not visible in S0 dumps).
+  - Vendor memory policy values (RCOMP/ODT/DQ maps: ours are the
+    asrock/h370m-itx_ac values) that matter only for the S3 restore.
+  - Something in FSP-M's S3 path that a POST code reader would show.
+- **Ways forward:**
+  1. An LPC POST code card on the TPM header shows FSP-M's own POST codes during
+     the failed wake (hardware, about USD 10).
+  2. Reverse-engineering the vendor's SMM S3-entry and PEI memory-policy code
+     (large effort).
+- **Workaround:** s2idle (`mem_sleep=s2idle`, `mem_sleep_default=s2idle`). The
+  firmware takes no part in the wake. To be tested.
 

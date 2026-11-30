@@ -95,7 +95,7 @@ each value with its source and confidence.
 | ALC887 audio (+ HDMI audio) | **codec detected and configured**; playback unverified | verbs copied from vendor |
 | PCIe x16, x1 ×2, PCI (ASM1083) | **ASM1083 enumerates (RP6)**; x1 slots on RP7/RP8 (inferred); x16 unverified | hardware lspci + SMBIOS |
 | PCIe clocks | all free-running, no CLKREQ# | safe default (mapping unknown) |
-| S3 | **broken** (C): enters S3, the RTC wakes it, then **FSP-M hangs in its S3 memory-restore path** (POST 0x92, debug variant S); the platform then power-cycles. S3 works under the ASUS firmware; first candidate (CPU_C10_GATE# off, PCH GPIOs as ASUS sets them) did not help; the Super I/O as ASUS leaves it did not either; at wake self-refresh and DRAM_RESET# are fine; the current build disables DDR4 Temperature Controlled Refresh (absent from the vendor's FSP), untested: DECISIONS D-035 to D-038 | coreboot/FSP |
+| S3 | **broken** (C): enters S3, the RTC wakes it, then **FSP-M hangs in its S3 memory-restore path** (POST 0x92, debug variant S); the platform then power-cycles. S3 works under the ASUS firmware; first candidate (CPU_C10_GATE# off, PCH GPIOs as ASUS sets them) did not help; the Super I/O as ASUS leaves it did not either; at wake self-refresh and DRAM_RESET# are fine; DDR4 TCR off and an older public FSP (7.0.68.41) did not help either. Root cause still unknown (D-041). Workaround: s2idle | coreboot/FSP |
 | COM2, LPT, PS/2 | implemented, unverified | vendor DSDT resources |
 | Other Super I/O LDNs (ACPI, GPIO/WDT, deep sleep, port-80 UART) | left untouched (power-on state) | not exposed by the driver |
 | Fan control / HWM | not implemented (power-on defaults) | safety rule: no vendor fan values |
