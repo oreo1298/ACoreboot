@@ -12,3 +12,6 @@ __pycache__/
 *.pyc
 # Variant E is built locally by scripts/build.sh, not committed
 /out/*_E_edk2_fspgop_ME_HAP_UNVERIFIED.*
+# scripts/s3-debug.sh output
+/s3-debug/
+/s3-debug-*.tar.gz

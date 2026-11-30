@@ -375,3 +375,29 @@ sudo coreboot/util/cbmem/cbmem -c | grep 'ME:'
 Expect "Current Operation Mode : 3" (Soft Temporary Disable) and "Error Code : 2".
 
 `me_state_counter` stops retry loops if the ME refuses the change three times.
+
+## 10. Debugging sleep (`scripts/s3-debug.sh`)
+
+S3 resume currently fails (see SUMMARY.md). The script collects what is needed in
+one or two runs. Run it on the board under Linux, from the checkout:
+
+```bash
+sudo scripts/s3-debug.sh
+```
+
+1. It records the current state (firmware log, power and GPIO registers, Super
+   I/O configuration, ACPI tables, kernel logs), then suspends. The RTC alarm
+   wakes the board after 30 s. If it doesn't, press the power button briefly.
+2. If the board comes back, the script finishes on its own.
+3. If it stays dark for a minute, press the case **Reset** button. Don't hold the
+   power button: that clears the firmware log of the failed wake. Once Linux is
+   back, run the same command again. It finishes the test and asks a few
+   questions.
+
+It ends with `s3-debug-<time>.tar.gz` in the checkout.
+
+Options:
+- `--mode deep` or `--mode s2idle` picks the sleep type.
+- `--pm-trace` records the last device Linux resumed.
+- `--no-suspend` only records the state, for example under the ASUS firmware for
+  comparison.
