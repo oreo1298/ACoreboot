@@ -1,0 +1,6 @@
+# Variant B: EDK2 (MrChromebox fork). EDK2 keeps its UEFI variables in the
+# SMMSTORE flash region (board.fmd). The board has no coreboot options, so
+# the coreboot option backend (USE_UEFI_VARIABLE_STORE) is not used.
+CONFIG_PAYLOAD_EDK2=y
+CONFIG_EDK2_REPO_MRCHROMEBOX=y
+CONFIG_SMMSTORE=y

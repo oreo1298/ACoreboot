@@ -1,0 +1,1101 @@
+From 8a04c4a76ac121e1fc5d58a4fdd6bb81b22da4ac Mon Sep 17 00:00:00 2001
+From: ThinkPad E595 port <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 20:46:27 +0000
+Subject: [PATCH] mb/lenovo: Add ThinkPad E595
+
+The ThinkPad E595 is a 15.6" laptop with an AMD Ryzen 3000 mobile SoC
+(Picasso), two DDR4 SO-DIMM slots and a Microchip embedded controller on
+LPC. The EC runs its firmware from the first 128 KiB of the 16 MiB SPI
+flash.
+
+The port is based on the vendor firmware (BIOS R11ET51W):
+- Flash layout: the EC region (0x0-0x20000) is preserved and filled from
+  the original flash image given in LENOVO_E595_EC_FIRMWARE. The build
+  warns not to flash an image without it. The EFS moves from the vendor
+  slot at 0x20000 to 0xE20000. Its SPI settings (Quad 1-4-4, 66 MHz) are
+  those of the vendor EFS.
+- GPIO: the vendor's AMD CPM GPIO init table, applied in the bootblock.
+  GPIO2 (GEVENT8) and GPIO22 (GEVENT3, the EC SCI#) are routed to SCI as
+  in the vendor's GEVENT table. GPIO27 is set as the vendor firmware sets
+  it later, before FSP-S.
+- PCIe and display: DXIO and DDI descriptors from the vendor's CPM
+  tables, one set for Picasso and one for the reduced I/O (Dali) parts.
+  PCIe reference clocks as the vendor firmware leaves them.
+- Memory: the APCB of AMD Mandolin with the SPD address of the second
+  channel changed to the one this board uses (make_apcb.py).
+- LPC: KBC and ACPI EC decodes; SERIRQ in continuous mode, as the
+  vendor firmware leaves it.
+- ACPI: a board EC device that makes only the EC accesses the vendor
+  ACPI makes (AC adapter, lid, sleep button, wake enables), plus the
+  battery code of ec/lenovo/h8. h8_enable() is not called: coreboot
+  makes no EC writes at boot.
+- HDA verbs for the Conexant CX11880, from the codec's pin configuration
+  under the vendor firmware.
+
+Not implemented: TPM, HKEY (hotkeys, brightness keys), USB over-current
+mapping. Power limits are the SoC defaults.
+
+TEST=Builds with SeaBIOS. Not yet run on hardware.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
+---
+ src/mainboard/lenovo/e595/Kconfig            |  64 ++++++
+ src/mainboard/lenovo/e595/Kconfig.name       |   4 +
+ src/mainboard/lenovo/e595/Makefile.mk        |  35 +++
+ src/mainboard/lenovo/e595/acpi/ec.asl        | 108 +++++++++
+ src/mainboard/lenovo/e595/board.fmd          |   9 +
+ src/mainboard/lenovo/e595/board_info.txt     |   6 +
+ src/mainboard/lenovo/e595/bootblock.c        |  13 ++
+ src/mainboard/lenovo/e595/devicetree.cb      |  51 ++++
+ src/mainboard/lenovo/e595/dsdt.asl           |  65 ++++++
+ src/mainboard/lenovo/e595/gpio.c             | 187 +++++++++++++++
+ src/mainboard/lenovo/e595/gpio.h             |   9 +
+ src/mainboard/lenovo/e595/hda_verb.c         |  34 +++
+ src/mainboard/lenovo/e595/mainboard.c        |  54 +++++
+ src/mainboard/lenovo/e595/make_apcb.py       |  65 ++++++
+ src/mainboard/lenovo/e595/port_descriptors.c | 230 +++++++++++++++++++
+ 15 files changed, 934 insertions(+)
+ create mode 100644 src/mainboard/lenovo/e595/Kconfig
+ create mode 100644 src/mainboard/lenovo/e595/Kconfig.name
+ create mode 100644 src/mainboard/lenovo/e595/Makefile.mk
+ create mode 100644 src/mainboard/lenovo/e595/acpi/ec.asl
+ create mode 100644 src/mainboard/lenovo/e595/board.fmd
+ create mode 100644 src/mainboard/lenovo/e595/board_info.txt
+ create mode 100644 src/mainboard/lenovo/e595/bootblock.c
+ create mode 100644 src/mainboard/lenovo/e595/devicetree.cb
+ create mode 100644 src/mainboard/lenovo/e595/dsdt.asl
+ create mode 100644 src/mainboard/lenovo/e595/gpio.c
+ create mode 100644 src/mainboard/lenovo/e595/gpio.h
+ create mode 100644 src/mainboard/lenovo/e595/hda_verb.c
+ create mode 100644 src/mainboard/lenovo/e595/mainboard.c
+ create mode 100755 src/mainboard/lenovo/e595/make_apcb.py
+ create mode 100644 src/mainboard/lenovo/e595/port_descriptors.c
+
+diff --git a/src/mainboard/lenovo/e595/Kconfig b/src/mainboard/lenovo/e595/Kconfig
+new file mode 100644
+index 00000000..8eb9663c
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/Kconfig
+@@ -0,0 +1,64 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++if BOARD_LENOVO_THINKPAD_E595
++
++config BOARD_SPECIFIC_OPTIONS
++	def_bool y
++	select SOC_AMD_PICASSO
++	select BOARD_ROMSIZE_KB_16384
++	# The EC firmware occupies the first 128 KiB, so the EFS cannot use the
++	# 0x20000 slot of the vendor layout.
++	select AMD_FWM_POSITION_E20000_DEFAULT
++	select AZALIA_HDA_CODEC_SUPPORT
++	select HAVE_ACPI_RESUME
++	# Vendor firmware: PM 0x54 = 0x90 (SERIRQ enabled, continuous, 21 frames)
++	select SERIRQ_CONTINUOUS_MODE
++	select SPI_FLASH_WINBOND
++	select SYSTEM_TYPE_LAPTOP
++
++config MAINBOARD_DIR
++	default "lenovo/e595"
++
++config MAINBOARD_PART_NUMBER
++	default "ThinkPad E595"
++
++config MAINBOARD_SMBIOS_PRODUCT_NAME
++	default "ThinkPad E595"
++
++config FMDFILE
++	default "src/mainboard/\$(CONFIG_MAINBOARD_DIR)/board.fmd"
++
++config DEVICETREE
++	default "devicetree.cb"
++
++config ONBOARD_VGA_IS_PRIMARY
++	default y
++
++config LENOVO_E595_EC_FIRMWARE
++	string "EC firmware region file"
++	default ""
++	help
++	  Path to the first 128 KiB of this laptop's original flash image. The
++	  embedded controller runs its firmware from there; the image is not
++	  usable without it. The file is written unchanged into the EC region.
++
++# SPI settings of the vendor EFS (flash offset 0x20000): read mode 5, speed 0
++config EFS_SPI_READ_MODE
++	default 5	# Quad IO (1-4-4)
++
++config EFS_SPI_SPEED
++	default 0	# 66MHz
++
++config EFS_SPI_MICRON_FLAG
++	default 0
++
++config NORMAL_READ_SPI_SPEED
++	default 1	# 33MHz
++
++config ALT_SPI_SPEED
++	default 1	# 33MHz
++
++config TPM_SPI_SPEED
++	default 1	# 33MHz
++
++endif # BOARD_LENOVO_THINKPAD_E595
+diff --git a/src/mainboard/lenovo/e595/Kconfig.name b/src/mainboard/lenovo/e595/Kconfig.name
+new file mode 100644
+index 00000000..d6cfd9d0
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/Kconfig.name
+@@ -0,0 +1,4 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++config BOARD_LENOVO_THINKPAD_E595
++	bool "ThinkPad E595"
+diff --git a/src/mainboard/lenovo/e595/Makefile.mk b/src/mainboard/lenovo/e595/Makefile.mk
+new file mode 100644
+index 00000000..f3da81f0
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/Makefile.mk
+@@ -0,0 +1,35 @@
++## SPDX-License-Identifier: GPL-2.0-only
++
++bootblock-y += bootblock.c
++bootblock-y += gpio.c
++
++ramstage-y += gpio.c
++ramstage-y += port_descriptors.c
++
++# AMD's Mandolin APCB with the SPD SMBus address of the second DIMM channel
++# changed to this board's (see make_apcb.py).
++APCB_MANDOLIN := 3rdparty/blobs/mainboard/amd/mandolin/APCB_mandolin.bin
++APCB_SOURCES = $(obj)/APCB_e595.bin
++
++$(obj)/APCB_e595.bin: $(APCB_MANDOLIN) $(src)/mainboard/$(MAINBOARDDIR)/make_apcb.py
++	@printf "    APCB       $(subst $(obj)/,,$(@))\n"
++	python3 $(src)/mainboard/$(MAINBOARDDIR)/make_apcb.py $< $@
++
++# The EC runs its firmware from the first 128 KiB of the flash.
++EC_FIRMWARE := $(call strip_quotes,$(CONFIG_LENOVO_E595_EC_FIRMWARE))
++ifneq ($(EC_FIRMWARE),)
++
++$(call add_intermediate, add_e595_ec_firmware, $(EC_FIRMWARE))
++	test "$$(stat -c %s $(EC_FIRMWARE))" -eq 131072
++	$(CBFSTOOL) $< write -r EC -f $(EC_FIRMWARE)
++
++else
++show_notices:: warn_no_e595_ec_firmware
++endif
++
++PHONY += warn_no_e595_ec_firmware
++warn_no_e595_ec_firmware:
++	printf "\n\t** WARNING **\n"
++	printf "No EC firmware region was given (LENOVO_E595_EC_FIRMWARE).\n"
++	printf "Do not flash this image: the embedded controller would have\n"
++	printf "no firmware and the laptop would not power on.\n\n"
+diff --git a/src/mainboard/lenovo/e595/acpi/ec.asl b/src/mainboard/lenovo/e595/acpi/ec.asl
+new file mode 100644
+index 00000000..1f148a48
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/acpi/ec.asl
+@@ -0,0 +1,108 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++/*
++ * ThinkPad embedded controller on LPC (ports 0x62/0x66).
++ *
++ * The EC RAM layout is the classic ThinkPad one. Only the fields below are
++ * used, and the only EC writes are the ones the vendor ACPI also makes on
++ * this machine (BIOS R11ET51W): the wake enables in _PSW and the battery
++ * information page. coreboot's ec/lenovo/h8 ec.asl is not included as a
++ * whole: it writes EC registers the vendor firmware never writes here
++ * (0x2a in _Q27) and routes lid/sleep button wake to another GPE.
++ */
++
++Device (EC)
++{
++	Name (_HID, EisaId ("PNP0C09"))
++	Name (_UID, 0)
++	/* EC SCI#: GPIO22 = GEVENT3 */
++	Name (_GPE, 3)
++	Mutex (ECLK, 0)
++
++	Name (_CRS, ResourceTemplate ()
++	{
++		IO (Decode16, 0x62, 0x62, 1, 1)
++		IO (Decode16, 0x66, 0x66, 1, 1)
++	})
++
++	OperationRegion (ERAM, EmbeddedControl, 0x00, 0x100)
++	Field (ERAM, ByteAcc, NoLock, Preserve)
++	{
++		Offset (0x32),
++			    , 2,
++			WKLD, 1,	/* Wake on lid open */
++			    , 1,
++			WKFN, 1,	/* Wake on Fn key */
++		Offset (0x46),
++			    , 2,
++			LIDS, 1,	/* Lid open = 1 */
++			    , 1,
++			HPAC, 1,	/* AC adapter present */
++		Offset (0x81),
++			PAGE, 8,	/* Battery information page selector */
++	}
++
++	Device (AC)
++	{
++		Name (_HID, "ACPI0003")
++		Name (_UID, 0)
++		Name (_PCL, Package () { \_SB })
++
++		Method (_PSR, 0, NotSerialized)
++		{
++			Return (HPAC)
++		}
++
++		Method (_STA, 0, NotSerialized)
++		{
++			Return (0x0f)
++		}
++	}
++
++	/* BAT0, BAT1 and the battery query events _Q24, _Q25, _Q4A-_Q4D */
++	#include <ec/lenovo/h8/acpi/battery.asl>
++
++	/* Sleep button (Fn+4) */
++	Method (_Q13, 0, NotSerialized)
++	{
++		Notify (\_SB.SLPB, 0x80)
++	}
++
++	/* AC adapter plugged / unplugged */
++	Method (_Q26, 0, NotSerialized)
++	{
++		Notify (AC, 0x80)
++	}
++
++	Method (_Q27, 0, NotSerialized)
++	{
++		Notify (AC, 0x80)
++	}
++
++	/* Lid open / closed */
++	Method (_Q2A, 0, NotSerialized)
++	{
++		Notify (\_SB.LID, 0x80)
++	}
++
++	Method (_Q2B, 0, NotSerialized)
++	{
++		Notify (\_SB.LID, 0x80)
++	}
++
++	/* Battery status change */
++	Method (_Q22, 0, NotSerialized)
++	{
++		If (B0PR) {
++			Notify (BAT0, 0x80)
++		}
++	}
++
++	/* Battery full charge capacity change */
++	Method (_Q2F, 0, NotSerialized)
++	{
++		If (B0PR) {
++			Notify (BAT0, 0x81)
++		}
++	}
++}
+diff --git a/src/mainboard/lenovo/e595/board.fmd b/src/mainboard/lenovo/e595/board.fmd
+new file mode 100644
+index 00000000..ae00a9b5
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/board.fmd
+@@ -0,0 +1,9 @@
++FLASH 16M {
++	SI_ALL@0x0 0x1000000 {
++		EC(PRESERVE)@0x0	0x20000
++		RW_MRC_CACHE@0x20000	0x10000
++		SMMSTORE@0x30000	0x40000
++		FMAP@0x70000		0x1000
++		COREBOOT(CBFS)@0x71000	0xf8f000
++	}
++}
+diff --git a/src/mainboard/lenovo/e595/board_info.txt b/src/mainboard/lenovo/e595/board_info.txt
+new file mode 100644
+index 00000000..5a70f083
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/board_info.txt
+@@ -0,0 +1,6 @@
++Category: laptop
++ROM package: WSON-8
++ROM protocol: SPI
++ROM socketed: n
++Flashrom support: y
++Release year: 2019
+diff --git a/src/mainboard/lenovo/e595/bootblock.c b/src/mainboard/lenovo/e595/bootblock.c
+new file mode 100644
+index 00000000..d208e569
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/bootblock.c
+@@ -0,0 +1,13 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#include <amdblocks/lpc.h>
++#include <bootblock_common.h>
++#include "gpio.h"
++
++void bootblock_mainboard_early_init(void)
++{
++	mainboard_program_early_gpios();
++
++	/* The embedded controller is on LPC: keyboard controller and ACPI EC */
++	lpc_enable_decode(DECODE_ENABLE_KBC_PORT | DECODE_ENABLE_ACPIUC_PORT);
++}
+diff --git a/src/mainboard/lenovo/e595/devicetree.cb b/src/mainboard/lenovo/e595/devicetree.cb
+new file mode 100644
+index 00000000..8ecd850d
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/devicetree.cb
+@@ -0,0 +1,51 @@
++# SPDX-License-Identifier: GPL-2.0-only
++
++chip soc/amd/picasso
++	# Azalia codec on the ACP/AZ pins (Conexant CX11880)
++	register "common_config.acp_config.acp_pin_cfg" = "I2S_PINS_MAX_HDA"
++
++	# PS/2 keyboard and touchpad behind the EC
++	register "common_config.fadt_boot_arch" = "ACPI_FADT_LEGACY_DEVICES | ACPI_FADT_8042"
++
++	# Lenovo's port to over-current pin mapping is not known: report none.
++	register "usb_port_overcurrent_pin[0]" = "USB_OC_NONE"
++	register "usb_port_overcurrent_pin[1]" = "USB_OC_NONE"
++	register "usb_port_overcurrent_pin[2]" = "USB_OC_NONE"
++	register "usb_port_overcurrent_pin[3]" = "USB_OC_NONE"
++	register "usb_port_overcurrent_pin[4]" = "USB_OC_NONE"
++	register "usb_port_overcurrent_pin[5]" = "USB_OC_NONE"
++
++	# General purpose PCIe clock outputs, as the vendor firmware leaves
++	# them (FCH MISC 0x00 = 0x1186c055, CPM table $A17)
++	register "gpp_clk_config[0]" = "GPP_CLK_REQ"	# Ethernet
++	register "gpp_clk_config[1]" = "GPP_CLK_REQ"	# Card reader
++	register "gpp_clk_config[2]" = "GPP_CLK_REQ"	# NVMe
++	register "gpp_clk_config[3]" = "GPP_CLK_OFF"
++	register "gpp_clk_config[4]" = "GPP_CLK_REQ"	# WLAN
++	register "gpp_clk_config[5]" = "GPP_CLK_OFF"
++	register "gpp_clk_config[6]" = "GPP_CLK_OFF"
++
++	register "pspp_policy" = "DXIO_PSPP_BALANCED"
++
++	device domain 0 on
++		subsystemid 0x17aa 0x5124 inherit
++		device ref iommu on end
++		device ref gpp_bridge_0 on end # 1.1 NVMe (M.2)
++		device ref gpp_bridge_1 on end # 1.2 Ethernet (RTL8111)
++		device ref gpp_bridge_2 on end # 1.3 Card reader (RTS522A)
++		device ref gpp_bridge_5 on end # 1.6 WLAN (M.2)
++		device ref internal_bridge_a on
++			device ref gfx on end # Internal GPU
++			device ref gfx_hda on end # Display HDA
++			device ref crypto on end # Crypto Coprocessor
++			device ref xhci_0 on end # USB 3.1
++			device ref xhci_1 on end # USB 3.1
++			device ref acp on end # Audio
++			device ref hda on end # HDA
++		end
++		device ref internal_bridge_b on
++			device ref sata on end # 2.5" bay
++		end
++		device ref lpc_bridge on end
++	end
++end
+diff --git a/src/mainboard/lenovo/e595/dsdt.asl b/src/mainboard/lenovo/e595/dsdt.asl
+new file mode 100644
+index 00000000..db84bd23
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/dsdt.asl
+@@ -0,0 +1,65 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#define MAINBOARD_HAS_SPEAKER 1
++
++#include <acpi/acpi.h>
++DefinitionBlock (
++	"dsdt.aml",
++	"DSDT",
++	ACPI_DSDT_REV_2,
++	OEM_ID,
++	ACPI_TABLE_CREATOR,
++	0x00010001	/* OEM Revision */
++	)
++{
++	#include <acpi/dsdt_top.asl>
++
++	#include <soc.asl>
++
++	Scope (\_SB.PCI0.LPCB)
++	{
++		/* PS/2 keyboard and touchpad, both behind the EC */
++		#include <drivers/pc80/pc/ps2_controller.asl>
++
++		#include "acpi/ec.asl"
++	}
++
++	Scope (\_SB)
++	{
++		/* EC wake signal: GPIO2 = GEVENT8 */
++		Device (LID)
++		{
++			Name (_HID, EisaId ("PNP0C0D"))
++			Name (_PRW, Package () { 0x08, 0x03 })
++
++			Method (_LID, 0, NotSerialized)
++			{
++				Return (\_SB.PCI0.LPCB.EC.LIDS)
++			}
++
++			Method (_PSW, 1, NotSerialized)
++			{
++				If (Arg0) {
++					\_SB.PCI0.LPCB.EC.WKLD = 1
++				} Else {
++					\_SB.PCI0.LPCB.EC.WKLD = 0
++				}
++			}
++		}
++
++		Device (SLPB)
++		{
++			Name (_HID, EisaId ("PNP0C0E"))
++			Name (_PRW, Package () { 0x08, 0x03 })
++
++			Method (_PSW, 1, NotSerialized)
++			{
++				If (Arg0) {
++					\_SB.PCI0.LPCB.EC.WKFN = 1
++				} Else {
++					\_SB.PCI0.LPCB.EC.WKFN = 0
++				}
++			}
++		}
++	}
++}
+diff --git a/src/mainboard/lenovo/e595/gpio.c b/src/mainboard/lenovo/e595/gpio.c
+new file mode 100644
+index 00000000..7bd3c6d7
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/gpio.c
+@@ -0,0 +1,187 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++/*
++ * Generated by lenovo-thinkpad-e595/scripts/gen_gpio.py from Lenovo's CPM
++ * GPIO table and the runtime GPIO registers of the vendor firmware.
++ * Do not edit by hand; see DECISIONS.md E-011.
++ */
++
++#include <amdblocks/gpio.h>
++#include <soc/gpio.h>
++#include <types.h>
++#include "gpio.h"
++
++/* Lenovo's PEI configuration (CPM GPIO init table) */
++static const struct soc_amd_gpio early_gpio_table[] = {
++	/* GPIO0: CPM 08a2 */
++	PAD_NF(GPIO_0, PWR_BTN_L, PULL_UP),
++	/* GPIO1: CPM 08a2 */
++	PAD_NF(GPIO_1, SYS_RESET_L, PULL_UP),
++	/* GPIO2: CPM 09a2 */
++	PAD_GPI(GPIO_2, PULL_UP),
++	/* GPIO3: CPM 08c2 */
++	PAD_GPI(GPIO_3, PULL_DOWN),
++	/* GPIO4: CPM 08c2 */
++	PAD_GPI(GPIO_4, PULL_DOWN),
++	/* GPIO5: keep pad (runtime 00840000) */
++	PAD_NFO(GPIO_5, DEVSLP0, LOW),
++	/* GPIO6: keep pad (runtime 00040000) */
++	PAD_NF(GPIO_6, DEVSLP1, PULL_NONE),
++	/* GPIO7: CPM 08c2 */
++	PAD_GPI(GPIO_7, PULL_DOWN),
++	/* GPIO8: CPM 08c2 */
++	PAD_GPI(GPIO_8, PULL_DOWN),
++	/* GPIO9: CPM 08c2 */
++	PAD_GPI(GPIO_9, PULL_DOWN),
++	/* GPIO10: CPM 08c2 */
++	PAD_GPI(GPIO_10, PULL_DOWN),
++	/* GPIO11: CPM 08c2 */
++	PAD_GPI(GPIO_11, PULL_DOWN),
++	/* GPIO12: CPM 09c2 */
++	PAD_GPI(GPIO_12, PULL_DOWN),
++	/* GPIO13: CPM 09c2 */
++	PAD_GPI(GPIO_13, PULL_DOWN),
++	/* GPIO14: CPM 09c2 */
++	PAD_GPI(GPIO_14, PULL_DOWN),
++	/* GPIO16: CPM 09c2 */
++	PAD_GPI(GPIO_16, PULL_DOWN),
++	/* GPIO17: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_17, USB_OC1_L, PULL_NONE),
++	/* GPIO18: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_18, USB_OC2_L, PULL_NONE),
++	/* GPIO19: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_19, SCL1, PULL_NONE),
++	/* GPIO20: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_20, SDA1, PULL_NONE),
++	/* GPIO21: CPM 0a81 */
++	PAD_GPO(GPIO_21, HIGH),
++	/* GPIO22: CPM 0aa2 */
++	PAD_GPI(GPIO_22, PULL_UP),
++	/* GPIO23: CPM 0882 */
++	PAD_NF(GPIO_23, AC_PRES, PULL_NONE),
++	/* GPIO24: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_24, USB_OC3_L, PULL_NONE),
++	/* GPIO26: keep pad (runtime 00c50000) */
++	PAD_NFO(GPIO_26, PCIE_RST_L, HIGH),
++	/* GPIO27: CPM 08c2 */
++	PAD_GPI(GPIO_27, PULL_DOWN),
++	/* GPIO29: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_29, SPI_TPM_CS_L, PULL_NONE),
++	/* GPIO30: CPM 0ac2 */
++	PAD_GPI(GPIO_30, PULL_DOWN),
++	/* GPIO31: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_31, SPI_CS3_L, PULL_NONE),
++	/* GPIO32: CPM 08c2 */
++	PAD_NF(GPIO_32, LPC_RST_L, PULL_DOWN),
++	/* GPIO42: CPM 0881 */
++	PAD_GPO(GPIO_42, HIGH),
++	/* GPIO67: CPM 09c2 */
++	PAD_GPI(GPIO_67, PULL_DOWN),
++	/* GPIO68: CPM 08c2 */
++	PAD_GPI(GPIO_68, PULL_DOWN),
++	/* GPIO69: CPM 08c2 */
++	PAD_GPI(GPIO_69, PULL_DOWN),
++	/* GPIO70: CPM 08c2 */
++	PAD_GPI(GPIO_70, PULL_DOWN),
++	/* GPIO74: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_74, LPCCLK0, PULL_NONE),
++	/* GPIO75: CPM 0ac2 */
++	PAD_GPI(GPIO_75, PULL_DOWN),
++	/* GPIO76: CPM 09c2 */
++	PAD_GPI(GPIO_76, PULL_DOWN),
++	/* GPIO84: CPM 0981 */
++	PAD_GPO(GPIO_84, HIGH),
++	/* GPIO85: CPM 0981 */
++	PAD_GPO(GPIO_85, HIGH),
++	/* GPIO86: CPM 0982 */
++	PAD_GPI(GPIO_86, PULL_NONE),
++	/* GPIO87: CPM 0882 */
++	PAD_NF(GPIO_87, SERIRQ, PULL_NONE),
++	/* GPIO88: CPM 0882 */
++	PAD_NF(GPIO_88, LPC_CLKRUN_L, PULL_NONE),
++	/* GPIO89: CPM 0a81 */
++	PAD_GPO(GPIO_89, HIGH),
++	/* GPIO90: CPM 0a81 */
++	PAD_GPO(GPIO_90, HIGH),
++	/* GPIO91: keep pad (runtime 00040000) */
++	PAD_NF(GPIO_91, SPKR, PULL_NONE),
++	/* GPIO92: keep pad (runtime 00040000) */
++	PAD_NF(GPIO_92, CLK_REQ0_L, PULL_NONE),
++	/* GPIO104: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_104, LAD0, PULL_NONE),
++	/* GPIO105: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_105, LAD1, PULL_NONE),
++	/* GPIO106: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_106, LAD2, PULL_NONE),
++	/* GPIO107: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_107, LAD3, PULL_NONE),
++	/* GPIO108: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_108, LDRQ0_L, PULL_NONE),
++	/* GPIO109: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_109, LFRAME_L, PULL_NONE),
++	/* GPIO113: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_113, SCL0, PULL_NONE),
++	/* GPIO114: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_114, SDA0, PULL_NONE),
++	/* GPIO115: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_115, CLK_REQ1_L, PULL_NONE),
++	/* GPIO116: keep pad (runtime 00040000) */
++	PAD_NF(GPIO_116, CLK_REQ2_L, PULL_NONE),
++	/* GPIO120: CPM 0982 */
++	PAD_GPI(GPIO_120, PULL_NONE),
++	/* GPIO121: CPM 09c2 */
++	PAD_GPI(GPIO_121, PULL_DOWN),
++	/* GPIO129: keep pad (runtime 00050000) */
++	PAD_NF(GPIO_129, KBRST_L, PULL_NONE),
++	/* GPIO130: CPM 09c2 */
++	PAD_GPI(GPIO_130, PULL_DOWN),
++	/* GPIO131: CPM 0b82 */
++	PAD_GPI(GPIO_131, PULL_NONE),
++	/* GPIO132: keep pad (runtime 00050800) */
++	PAD_NF(GPIO_132, CLK_REQ4_L, PULL_NONE),
++	/* GPIO135: CPM 0ac2 */
++	PAD_GPI(GPIO_135, PULL_DOWN),
++	/* GPIO136: CPM 09c2 */
++	PAD_GPI(GPIO_136, PULL_DOWN),
++	/* GPIO137: CPM 0ac2 */
++	PAD_GPI(GPIO_137, PULL_DOWN),
++	/* GPIO138: CPM 09c2 */
++	PAD_GPI(GPIO_138, PULL_DOWN),
++	/* GPIO139: CPM 0982 */
++	PAD_GPI(GPIO_139, PULL_NONE),
++	/* GPIO140: CPM 0ac2 */
++	PAD_GPI(GPIO_140, PULL_DOWN),
++	/* GPIO141: CPM 09c2 */
++	PAD_GPI(GPIO_141, PULL_DOWN),
++	/* GPIO142: CPM 0ac1 */
++	PAD_CFG_STRUCT(GPIO_142, GPIO_142_IOMUX_GPIOxx, GPIO_OUTPUT_OUT_HIGH | GPIO_PULLDOWN_ENABLE),
++	/* GPIO143: CPM 09c2 */
++	PAD_GPI(GPIO_143, PULL_DOWN),
++	/* GPIO144: CPM 09c2 */
++	PAD_GPI(GPIO_144, PULL_DOWN),
++};
++
++/* Pins Lenovo changes after PEI (runtime registers) */
++static const struct soc_amd_gpio gpio_table[] = {
++	/* GPIO2: runtime 00158a00 */
++	PAD_CFG_STRUCT_FLAGS(GPIO_2, GPIO_2_IOMUX_GPIOxx,
++		GPIO_PULLUP_ENABLE | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_LOW | GPIO_INT_ENABLE_STATUS | GPIO_WAKE_S4_S5,
++		GPIO_FLAG_EVENT_TRIGGER_EDGE_LOW | GPIO_FLAG_SCI),
++	/* GPIO22: runtime 00150000 */
++	PAD_CFG_STRUCT_FLAGS(GPIO_22, GPIO_22_IOMUX_GPIOxx,
++		GPIO_PULLUP_ENABLE | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_HIGH,
++		GPIO_FLAG_EVENT_TRIGGER_EDGE_LOW | GPIO_FLAG_SCI),
++	/* GPIO27: runtime 00e50000 */
++	PAD_CFG_STRUCT(GPIO_27, GPIO_27_IOMUX_GPIOxx,
++		GPIO_PULLDOWN_ENABLE | GPIO_OUTPUT_OUT_HIGH | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_HIGH),
++};
++
++void mainboard_program_early_gpios(void)
++{
++	gpio_configure_pads(early_gpio_table, ARRAY_SIZE(early_gpio_table));
++}
++
++void mainboard_program_gpios(void)
++{
++	gpio_configure_pads(gpio_table, ARRAY_SIZE(gpio_table));
++}
+diff --git a/src/mainboard/lenovo/e595/gpio.h b/src/mainboard/lenovo/e595/gpio.h
+new file mode 100644
+index 00000000..4a0ed73d
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/gpio.h
+@@ -0,0 +1,9 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#ifndef MAINBOARD_GPIO_H
++#define MAINBOARD_GPIO_H
++
++void mainboard_program_early_gpios(void); /* bootblock */
++void mainboard_program_gpios(void); /* ramstage, before FSP-S */
++
++#endif /* MAINBOARD_GPIO_H */
+diff --git a/src/mainboard/lenovo/e595/hda_verb.c b/src/mainboard/lenovo/e595/hda_verb.c
+new file mode 100644
+index 00000000..64f33bc4
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/hda_verb.c
+@@ -0,0 +1,34 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#include <device/azalia_device.h>
++
++/*
++ * Conexant CX11880. Subsystem ID and pin configuration defaults as left by
++ * the vendor firmware (codec dump under the Lenovo BIOS R11ET51W).
++ */
++static const u32 cx11880_verbs[] = {
++	AZALIA_SUBVENDOR(0, 0x17aa0018),
++	AZALIA_RESET(1),
++	AZALIA_PIN_CFG(0, 0x16, 0x03211040),	/* Headphone jack, left side */
++	AZALIA_PIN_CFG(0, 0x17, 0x91170110),	/* Internal speakers */
++	AZALIA_PIN_CFG(0, 0x18, 0x40f001f0),	/* Not connected */
++	AZALIA_PIN_CFG(0, 0x19, 0x03a11030),	/* Headset mic, left side */
++	AZALIA_PIN_CFG(0, 0x1a, 0x95a60120),	/* Internal mic */
++	AZALIA_PIN_CFG(0, 0x21, 0x40f001f0),	/* Not connected */
++};
++
++const u32 pc_beep_verbs[] = {
++};
++
++struct azalia_codec mainboard_azalia_codecs[] = {
++	{
++		.name         = "Conexant CX11880",
++		.vendor_id    = 0x14f11f86,
++		.subsystem_id = 0x17aa0018,
++		.address      = 0,
++		.verbs        = cx11880_verbs,
++		.verb_count   = ARRAY_SIZE(cx11880_verbs),
++	},
++};
++
++AZALIA_ARRAY_SIZES;
+diff --git a/src/mainboard/lenovo/e595/mainboard.c b/src/mainboard/lenovo/e595/mainboard.c
+new file mode 100644
+index 00000000..9a6cf682
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/mainboard.c
+@@ -0,0 +1,54 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++#include <amdblocks/acpi.h>
++#include <amdblocks/amd_pci_util.h>
++#include <device/device.h>
++#include <soc/southbridge.h>
++#include <types.h>
++#include "gpio.h"
++
++/*
++ * The IRQ mapping in fch_irq_map ends up getting written to the indirect
++ * address space that is accessed via I/O ports 0xc00/0xc01.
++ * Same routing as the AMD Mandolin reference board.
++ */
++static const struct fch_irq_routing fch_irq_map[] = {
++	{ PIRQ_A,	8,		16 },
++	{ PIRQ_B,	10,		17 },
++	{ PIRQ_C,	11,		18 },
++	{ PIRQ_D,	12,		19 },
++	{ PIRQ_SCI,	ACPI_SCI_IRQ,	ACPI_SCI_IRQ },
++	{ PIRQ_SD,	PIRQ_NC,	16 },
++	{ PIRQ_SDIO,	PIRQ_NC,	16 },
++	{ PIRQ_SATA,	PIRQ_NC,	19 },
++	{ PIRQ_EMMC,	PIRQ_NC,	17 },
++	{ PIRQ_GPIO,	 7,		 7 },
++	{ PIRQ_I2C2,	 6,		 6 },
++	{ PIRQ_I2C3,	14,		14 },
++	{ PIRQ_UART0,	 4,		 4 },
++	{ PIRQ_UART1,	 3,		 3 },
++	{ PIRQ_UART2,	 4,		 4 },
++	{ PIRQ_UART3,	 3,		 3 },
++
++	/* The MISC registers are not interrupt numbers */
++	{ PIRQ_MISC,	0xfa,		0x00 },
++	{ PIRQ_MISC0,	0x91,		0x00 },
++	{ PIRQ_MISC1,	0x00,		0x00 },
++	{ PIRQ_MISC2,	0x00,		0x00 },
++};
++
++const struct fch_irq_routing *mb_get_fch_irq_mapping(size_t *length)
++{
++	*length = ARRAY_SIZE(fch_irq_map);
++	return fch_irq_map;
++}
++
++static void mainboard_init(void *chip_info)
++{
++	/* Runs before the SoC chip init, i.e. before FSP-S trains PCIe */
++	mainboard_program_gpios();
++}
++
++struct chip_operations mainboard_ops = {
++	.init = mainboard_init,
++};
+diff --git a/src/mainboard/lenovo/e595/make_apcb.py b/src/mainboard/lenovo/e595/make_apcb.py
+new file mode 100755
+index 00000000..666a9eb6
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/make_apcb.py
+@@ -0,0 +1,65 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-2.0-only
++"""Build the ThinkPad E595 APCB from AMD's Mandolin APCB.
++
++The only change: the DIMM SPD SMBus address table (MEM group 0x1704, type
++0x31) gets channel B DIMM 0 at 0xA4 (7-bit 0x52), the address used by the
++vendor firmware's APCB. Everything else stays as AMD built it for the ABL
++in 3rdparty/blobs.
++
++Usage: make_apcb.py APCB_mandolin.bin OUT.bin
++"""
++import struct
++import sys
++
++MEM_GROUP = 0x1704
++DIMM_INFO_SMBUS = 0x31
++# (socket, channel, dimm) -> (expected old address, new address)
++CHANGES = {(0, 1, 0): (0xA2, 0xA4)}
++
++
++def chksum(data):
++    """APCB header byte 16: makes the byte sum of the whole APCB 0 (util/apcb)."""
++    s = sum(data[:16]) + sum(data[17:])
++    return (0x100 - (s & 0xff)) & 0xff
++
++
++def find_type(apcb, group, typ):
++    sig, hsz, ver, size = struct.unpack_from("<4sHHI", apcb, 0)
++    assert sig == b"APCB" and ver == 0x20, "not an APCB v0x20"
++    off = hsz
++    while off + 16 <= size:
++        _, gid, ghsz, _, _, gsize = struct.unpack_from("<4sHHHHI", apcb, off)
++        t = off + ghsz
++        while t + 16 <= off + gsize:
++            tgid, tid, tsize, _ = struct.unpack_from("<HHHH", apcb, t)
++            if tgid == group and tid == typ:
++                return t, tsize
++            t += (tsize + 3) & ~3
++        off += gsize
++    raise SystemExit("type %#x/%#x not found" % (group, typ))
++
++
++def main():
++    apcb = bytearray(open(sys.argv[1], "rb").read())
++    assert chksum(apcb) == apcb[16], "input checksum invalid"
++    t, tsize = find_type(apcb, MEM_GROUP, DIMM_INFO_SMBUS)
++    done = set()
++    # entries: present, socket, channel, dimm, smbus addr, mux addr, mux ctl, mux ch
++    for e in range(t + 16, t + tsize, 8):
++        present, sock, ch, dimm, addr = apcb[e:e + 5]
++        key = (sock, ch, dimm)
++        if present and key in CHANGES:
++            old, new = CHANGES[key]
++            assert addr == old, "unexpected address %#x for %s" % (addr, key)
++            apcb[e + 4] = new
++            done.add(key)
++            print("socket %d channel %d dimm %d: SPD address %#x -> %#x" % (sock, ch, dimm, old, new))
++    assert done == set(CHANGES), "not all changes applied"
++    apcb[16] = chksum(apcb)
++    assert chksum(apcb) == apcb[16]
++    open(sys.argv[2], "wb").write(apcb)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/mainboard/lenovo/e595/port_descriptors.c b/src/mainboard/lenovo/e595/port_descriptors.c
+new file mode 100644
+index 00000000..5e3436a6
+--- /dev/null
++++ b/src/mainboard/lenovo/e595/port_descriptors.c
+@@ -0,0 +1,230 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++
++/*
++ * Generated by lenovo-thinkpad-e595/scripts/gen_dxio.py from the DXIO and DDI
++ * tables of the Lenovo firmware (AMD CPM "$A26"). See DECISIONS.md E-009.
++ */
++
++#include <soc/platform_descriptors.h>
++#include <soc/soc_util.h>
++#include <types.h>
++
++static const dxio_descriptor pco_dxio_descriptors[] = {
++	{ /* 1.1 NVMe (M.2) */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 15,
++		.end_logical_lane = 8,
++		.gpio_group_id = 0x1b,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 1,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ2,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.6 WLAN (M.2) */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 0,
++		.end_logical_lane = 1,
++		.gpio_group_id = 0x1e,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 6,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.clk_req = CLK_REQ4,
++		.link_hotplug = HOTPLUG_ENHANCED,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.2 Ethernet */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 4,
++		.end_logical_lane = 4,
++		.gpio_group_id = 0x06,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 2,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ0,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.3 Card reader */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 5,
++		.end_logical_lane = 5,
++		.gpio_group_id = 0x16,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 3,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ1,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.4 not present */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 6,
++		.end_logical_lane = 6,
++		.gpio_group_id = 0x01,
++		.port_present = false,
++		.device_number = 1,
++		.function_number = 4,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ6,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.5 not present */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 7,
++		.end_logical_lane = 7,
++		.gpio_group_id = 0x01,
++		.port_present = false,
++		.device_number = 1,
++		.function_number = 5,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ3,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* SATA */
++		.engine_type = SATA_ENGINE,
++		.start_logical_lane = 2,
++		.end_logical_lane = 3,
++		.gpio_group_id = 0x01,
++		.port_present = true,
++		.channel_type = SATA_CHANNEL_LONG,
++	},
++};
++
++static const ddi_descriptor pco_ddi_descriptors[] = {
++	{ /* DDI0 */
++		.connector_type = EDP,
++		.aux_index = AUX1,
++		.hdp_index = HDP1,
++	},
++	{ /* DDI1 */
++		.connector_type = HDMI,
++		.aux_index = AUX2,
++		.hdp_index = HDP2,
++	},
++	{ /* DDI2 */
++		.connector_type = DP,
++		.aux_index = AUX3,
++		.hdp_index = HDP3,
++	},
++	{ /* DDI3 */
++		.connector_type = DP,
++		.aux_index = AUX4,
++		.hdp_index = HDP4,
++	},
++};
++
++static const dxio_descriptor dali_dxio_descriptors[] = {
++	{ /* 1.1 NVMe (M.2) */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 8,
++		.end_logical_lane = 11,
++		.gpio_group_id = 0x1b,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 1,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ2,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.6 WLAN (M.2) */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 0,
++		.end_logical_lane = 1,
++		.gpio_group_id = 0x1e,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 6,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.clk_req = CLK_REQ4,
++		.link_hotplug = HOTPLUG_ENHANCED,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.2 Ethernet */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 4,
++		.end_logical_lane = 4,
++		.gpio_group_id = 0x06,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 2,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ0,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* 1.3 Card reader */
++		.engine_type = PCIE_ENGINE,
++		.start_logical_lane = 5,
++		.end_logical_lane = 5,
++		.gpio_group_id = 0x16,
++		.port_present = true,
++		.device_number = 1,
++		.function_number = 3,
++		.link_aspm = ASPM_L1,
++		.link_aspm_L1_1 = true,
++		.link_aspm_L1_2 = true,
++		.clk_req = CLK_REQ1,
++		.turn_off_unused_lanes = true,
++	},
++	{ /* SATA */
++		.engine_type = SATA_ENGINE,
++		.start_logical_lane = 2,
++		.end_logical_lane = 3,
++		.gpio_group_id = 0x01,
++		.port_present = true,
++		.channel_type = SATA_CHANNEL_LONG,
++	},
++};
++
++static const ddi_descriptor dali_ddi_descriptors[] = {
++	{ /* DDI0 */
++		.connector_type = EDP,
++		.aux_index = AUX1,
++		.hdp_index = HDP1,
++	},
++	{ /* DDI1 */
++		.connector_type = HDMI,
++		.aux_index = AUX2,
++		.hdp_index = HDP2,
++	},
++	{ /* DDI2 */
++		.connector_type = DP,
++		.aux_index = AUX4,
++		.hdp_index = HDP4,
++	},
++};
++
++void mainboard_get_dxio_ddi_descriptors(
++		const dxio_descriptor **dxio_descs, size_t *dxio_num,
++		const ddi_descriptor **ddi_descs, size_t *ddi_num)
++{
++	if (soc_is_reduced_io_sku()) {
++		*dxio_descs = dali_dxio_descriptors;
++		*dxio_num = ARRAY_SIZE(dali_dxio_descriptors);
++		*ddi_descs = dali_ddi_descriptors;
++		*ddi_num = ARRAY_SIZE(dali_ddi_descriptors);
++	} else {
++		*dxio_descs = pco_dxio_descriptors;
++		*dxio_num = ARRAY_SIZE(pco_dxio_descriptors);
++		*ddi_descs = pco_ddi_descriptors;
++		*ddi_num = ARRAY_SIZE(pco_ddi_descriptors);
++	}
++}
+-- 
+2.43.0
+

@@ -1,0 +1,9 @@
+# Common settings for every ThinkPad E595 variant (scripts/build.sh).
+# @EC@ is replaced with the EC region cut from the owner's flash dump.
+CONFIG_VENDOR_LENOVO=y
+CONFIG_BOARD_LENOVO_THINKPAD_E595=y
+CONFIG_LENOVO_E595_EC_FIRMWARE="@EC@"
+# No UART on this laptop: log to CBMEM (read with `cbmem -1` from the OS)
+# CONFIG_CONSOLE_SERIAL is not set
+CONFIG_CONSOLE_CBMEM=y
+CONFIG_DEFAULT_CONSOLE_LOGLEVEL_7=y

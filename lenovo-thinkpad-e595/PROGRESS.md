@@ -16,7 +16,13 @@ Resume rule: after a restart, read this file and DECISIONS.md first.
       from Lenovo's CPM tables (E-009), EC on LPC with the ThinkPad map (E-010),
       GPIO control registers (E-011)
 - [ ] P2 second collection: real IOMUX functions, eSPI registers, SPD addresses,
-      power limits (collector fixed)
-- [ ] P3 port (soc/amd/picasso), EC ACPI, devicetree, flash layout keeping the EC
-- [ ] P4 build + checks
-- [ ] P5 bring-up with the owner
+      power limits (collector fixed). **Waiting for the owner.**
+- [x] P3 port: `coreboot/src/mainboard/lenovo/e595` on coreboot branch `ports`,
+      exported as `patches/0001-mb-lenovo-Add-ThinkPad-E595.patch`
+      (`scripts/setup.sh` re-creates the branch). GPIO and DXIO tables are
+      generated from Lenovo's tables (`scripts/gen_gpio.py`, `gen_dxio.py`).
+- [ ] P4 build + checks (`scripts/build.sh`, `scripts/check_rom.py`, E-018)
+  - [x] A SeaBIOS: builds, all checks pass
+  - [ ] B EDK2 (MrChromebox)
+- [ ] P5 bring-up with the owner. Not before the second collection has
+      confirmed IOMUX and the SPD address (E-019).

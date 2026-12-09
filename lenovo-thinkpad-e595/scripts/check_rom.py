@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Check a ThinkPad E595 coreboot image before anyone flashes it.
+
+Usage: check_rom.py coreboot.rom vendor-dump.bin APCB_e595.bin APCB_mandolin.bin .config
+
+Checks (exit status 1 on any failure):
+  - 16 MiB image;
+  - EC region (0x0-0x20000) byte-identical to the owner's dump;
+  - FMAP regions exactly as board.fmd;
+  - exactly one EFS, at 0xE20000, with the vendor SPI settings (read mode 5,
+    fast speed 0, no Micron dummy-cycle override); no EFS signature left at
+    any other location the PSP searches;
+  - the EFS PSP directory pointer leads to a "$PSP" directory;
+  - the APCB differs from AMD's Mandolin APCB only in the SPD address of
+    channel B DIMM 0 (0xA2 -> 0xA4) and the checksum, and is in the image;
+  - .config: no serial console, SERIRQ continuous mode.
+"""
+import struct
+import sys
+
+SIZE = 16 << 20
+EC_END = 0x20000
+EFS_AT = 0xE20000
+EFS_SEARCH = (0xFA0000, 0xF20000, 0xE20000, 0xC20000, 0x820000, 0x020000)
+FMAP_EXPECT = [("SI_ALL", 0x0, 0x1000000), ("EC", 0x0, 0x20000),
+               ("RW_MRC_CACHE", 0x20000, 0x10000), ("SMMSTORE", 0x30000, 0x40000),
+               ("FMAP", 0x70000, 0x1000), ("COREBOOT", 0x71000, 0xf8f000)]
+
+fails = []
+
+
+def check(cond, msg):
+    print(("ok    " if cond else "FAIL  ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def fmap(rom):
+    off = rom.find(b"__FMAP__")
+    assert off >= 0, "no FMAP"
+    _, _, _, base, size, name, nareas = struct.unpack_from("<8sBBQI32sH", rom, off)
+    areas = []
+    p = off + 8 + 2 + 8 + 4 + 32 + 2
+    for _ in range(nareas):
+        a_off, a_size, a_name, _flags = struct.unpack_from("<II32sH", rom, p)
+        areas.append((a_name.rstrip(b"\0").decode(), a_off, a_size))
+        p += 42
+    return off, areas
+
+
+def main():
+    rom = open(sys.argv[1], "rb").read()
+    dump = open(sys.argv[2], "rb").read()
+    apcb = open(sys.argv[3], "rb").read()
+    mandolin = open(sys.argv[4], "rb").read()
+    config = open(sys.argv[5]).read().splitlines()
+
+    check(len(rom) == SIZE, "image is 16 MiB")
+    check(rom[:EC_END] == dump[:EC_END], "EC region 0x0-0x20000 identical to the dump")
+
+    off, areas = fmap(rom)
+    check(off == 0x70000, "FMAP at 0x70000")
+    check(sorted(areas) == sorted(FMAP_EXPECT), "FMAP regions as board.fmd: %s" % areas)
+
+    for pos in EFS_SEARCH:
+        sig = struct.unpack_from("<I", rom, pos)[0]
+        if pos == EFS_AT:
+            check(sig == 0x55aa55aa, "EFS signature at %#x" % pos)
+        else:
+            check(sig != 0x55aa55aa, "no EFS signature at %#x" % pos)
+    efs = rom[EFS_AT:EFS_AT + 0x50]
+    check(efs[0x43] == 5, "EFS SPI read mode 5 (Quad 1-4-4), vendor: %d" % dump[0x20043])
+    check(efs[0x44] == 0, "EFS SPI fast speed 0 (66 MHz), vendor: %d" % dump[0x20044])
+    check(efs[0x45] == 0xff, "EFS no Micron dummy-cycle override, vendor: %#x" % dump[0x20045])
+    psp = struct.unpack_from("<I", efs, 0x14)[0] or struct.unpack_from("<I", efs, 0x10)[0]
+    psp_off = psp & (SIZE - 1)
+    check(rom[psp_off:psp_off + 4] in (b"$PSP", b"2PSP"),
+          "PSP directory at %#x (EFS pointer %#x): %r" % (psp_off, psp, rom[psp_off:psp_off + 4]))
+
+    diff = [i for i in range(max(len(apcb), len(mandolin)))
+            if i >= len(apcb) or i >= len(mandolin) or apcb[i] != mandolin[i]]
+    check(len(apcb) == len(mandolin) and len(diff) == 2 and diff[0] == 16,
+          "APCB differs from Mandolin's in the checksum and one byte: %s" % [hex(d) for d in diff])
+    if len(diff) == 2:
+        check((mandolin[diff[1]], apcb[diff[1]]) == (0xA2, 0xA4), "APCB SPD address 0xA2 -> 0xA4")
+    check(rom.find(apcb) >= 0, "patched APCB is in the image")
+
+    check("# CONFIG_CONSOLE_SERIAL is not set" in config, "no serial console")
+    check("CONFIG_SERIRQ_CONTINUOUS_MODE=y" in config, "SERIRQ continuous mode")
+
+    if fails:
+        print("%d check(s) FAILED" % len(fails))
+        sys.exit(1)
+    print("all checks passed")
+
+
+if __name__ == "__main__":
+    main()

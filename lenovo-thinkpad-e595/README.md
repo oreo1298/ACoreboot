@@ -4,8 +4,10 @@ A coreboot port for the ThinkPad E595 (AMD Ryzen 3000 "Picasso", BIOS family
 R11ET). This folder is separate from the ASUS PRIME B360M-C port in the
 repository root.
 
-> **Status: analysis.** Nothing here is ready to flash yet. The next step is
-> collecting data from the laptop under the Lenovo BIOS (below).
+> **Status: the port builds, not yet tested on hardware. Do not flash it
+> yet.** A second data collection under the Lenovo BIOS (below) has to
+> confirm the pin functions and the memory SPD address first. Progress:
+> [PROGRESS.md](PROGRESS.md); open risks: [DECISIONS.md](DECISIONS.md) E-019.
 
 ## What we know so far
 
@@ -55,11 +57,24 @@ Serial numbers, UUIDs and MAC addresses are redacted. It ends with
   updater go here. Both are git-ignored, because the dump contains your serial
   numbers and UEFI variables. `SHA256SUMS` records which files the analysis
   used.
-- `scripts/`: `collect.sh` and `fch_dump.py` (read-only data collection).
+- `scripts/`:
+  - `collect.sh`, `fch_dump.py`: read-only data collection under the Lenovo
+    BIOS;
+  - `setup.sh`: creates coreboot branch `ports` with `patches/*.patch`
+    (after the repository's `scripts/setup.sh`);
+  - `build.sh`: builds `out/e595_<variant>_*.rom` (A SeaBIOS, B EDK2) and
+    checks each image with `check_rom.py`;
+  - `gen_gpio.py`, `gen_dxio.py`, `make_apcb.py`: generate the board's GPIO
+    and PCIe tables and its APCB from Lenovo's data;
+  - `apcb_dump.py`, `gpio_decode.py`: analysis helpers.
+- `patches/`: the coreboot board port as a patch (no vendor binaries).
+- `out/`: build outputs. The `.rom` files are git-ignored: they carry
+  Lenovo's EC firmware and are not tested yet.
 
 ## Safety rules for this port
 
-- The EC firmware region (0x0-0x11000) is never modified.
+- The EC firmware region (0x0-0x11000; the image preserves 0x0-0x20000) is
+  never modified.
 - The EC owns fans, battery charging and power sequencing. coreboot only talks to
   the EC the way Lenovo's ACPI code does.
 - CPU power limits (STAPM/PPT/TDC) and thermal limits come from Lenovo's
