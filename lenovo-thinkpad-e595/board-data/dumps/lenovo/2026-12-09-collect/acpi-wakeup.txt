@@ -1,0 +1,16 @@
+$ cat /proc/acpi/wakeup
+Device	S-state	  Status   Sysfs node
+GPP0	  S3	*enabled   pci:0000:00:01.1
+GPP1	  S4	*enabled   pci:0000:00:01.2
+GPP2	  S3	*enabled   pci:0000:00:01.3
+GPP3	  S3	*disabled
+GPP4	  S3	*disabled
+GPP5	  S3	*disabled  pci:0000:00:01.6
+GPP6	  S3	*disabled
+GP17	  S3	*enabled   pci:0000:00:08.1
+XHC0	  S3	*enabled   pci:0000:05:00.3
+XHC1	  S3	*enabled   pci:0000:05:00.4
+GP18	  S3	*disabled
+LID	  S3	*enabled   platform:PNP0C0D:00
+SLPB	  S3	*enabled   platform:PNP0C0E:00
+[exit 0]

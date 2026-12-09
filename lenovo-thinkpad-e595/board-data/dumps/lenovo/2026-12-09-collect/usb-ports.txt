@@ -1,0 +1,17 @@
+$ for p in /sys/bus/usb/devices/*/port/connect_type /sys/bus/usb/devices/*/*/port/connect_type; do [ -f "$p" ] && echo "$p: $(cat $p)"; done 2>/dev/null; for p in /sys/bus/usb/devices/*/*-port*/firmware_node/path; do [ -f "$p" ] && echo "$p: $(cat $p)"; done 2>/dev/null
+/sys/bus/usb/devices/3-1/port/connect_type: hardwired
+/sys/bus/usb/devices/3-2/port/connect_type: hardwired
+/sys/bus/usb/devices/usb3/3-1/port/connect_type: hardwired
+/sys/bus/usb/devices/usb3/3-2/port/connect_type: hardwired
+/sys/bus/usb/devices/1-0:1.0/usb1-port1/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT1
+/sys/bus/usb/devices/1-0:1.0/usb1-port2/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT2
+/sys/bus/usb/devices/1-0:1.0/usb1-port3/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT3
+/sys/bus/usb/devices/1-0:1.0/usb1-port4/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT4
+/sys/bus/usb/devices/2-0:1.0/usb2-port1/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT5
+/sys/bus/usb/devices/2-0:1.0/usb2-port2/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.PRT6
+/sys/bus/usb/devices/2-0:1.0/usb2-port3/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.HS03
+/sys/bus/usb/devices/2-0:1.0/usb2-port4/firmware_node/path: \_SB_.PCI0.GP17.XHC0.RHUB.HS04
+/sys/bus/usb/devices/3-0:1.0/usb3-port1/firmware_node/path: \_SB_.PCI0.GP17.XHC1.RHUB.PRT1
+/sys/bus/usb/devices/3-0:1.0/usb3-port2/firmware_node/path: \_SB_.PCI0.GP17.XHC1.RHUB.PRT2
+/sys/bus/usb/devices/4-0:1.0/usb4-port1/firmware_node/path: \_SB_.PCI0.GP17.XHC1.RHUB.PRT3
+[exit 0]

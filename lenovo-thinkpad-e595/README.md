@@ -15,10 +15,13 @@ repository root.
 - The 16 MiB SPI chip (Winbond W25Q128FW, **1.8 V**) also holds the **embedded
   controller firmware**: a Microchip EC image at 0x0-0x11000. A coreboot image
   must carry it unchanged, or the laptop will not power on or charge.
-- The Lenovo image has an OEM BIOS key but no BIOS signature for AMD Platform
-  Secure Boot, so PSB is most likely **not** enforced. This is only confirmed
-  once a coreboot image boots.
-- Lenovo's memory configuration (APCB) includes the SPD of the soldered RAM.
+- AMD Platform Secure Boot is **not** enabled on this laptop: the PSP reports
+  `boot_integrity: 0`, and Lenovo's image carries no PSB signature. A coreboot
+  image can run.
+- The embedded controller is on LPC and uses the classic ThinkPad register map,
+  which coreboot already supports for other ThinkPads.
+- PCIe lanes, display outputs and PCIe clocks come from Lenovo's own AMD
+  platform tables, cross-checked against the running system.
 
 Details and sources: [DECISIONS.md](DECISIONS.md).
 

@@ -92,13 +92,19 @@ run_sh i2c 'i2cdetect -l 2>/dev/null; echo; ls -l /sys/bus/i2c/devices/; for d i
 run_sh input 'cat /proc/bus/input/devices; echo; ls -l /sys/bus/serio/devices/ 2>/dev/null; for s in /sys/bus/serio/devices/*; do echo "$s: $(cat $s/description 2>/dev/null) $(cat $s/firmware_id 2>/dev/null)"; done'
 run_sh hda 'for f in /proc/asound/card*/codec#*; do echo "=== $f"; cat "$f"; done'
 mkdir -p "$OUT/edid"
+# sysfs reports size 0 for edid files, so copy first and drop empty results
 for e in /sys/class/drm/card*-*/edid; do
-	[ -s "$e" ] && cp "$e" "$OUT/edid/$(basename "$(dirname "$e")").bin"
+	[ -e "$e" ] || continue
+	f=$OUT/edid/$(basename "$(dirname "$e")").bin
+	cat "$e" > "$f" 2> /dev/null
+	[ -s "$f" ] || rm -f "$f"
 done
 run_sh drm 'for c in /sys/class/drm/card*-*; do echo "$c: $(cat $c/status 2>/dev/null) $(cat $c/enabled 2>/dev/null)"; done; ls /sys/class/drm/card*-*/edid 2>/dev/null'
 
 echo "==> Memory SPD"
 run_sh spd 'modprobe ee1004 2>/dev/null; modprobe at24 2>/dev/null; decode-dimms 2>&1 | grep -v -i serial'
+# Which SMBus addresses answer in the SPD range (read-byte probe, no writes)
+run_sh smbus 'modprobe i2c-dev 2>/dev/null; for b in $(i2cdetect -l 2>/dev/null | awk "/PIIX4/{print \$1}"); do echo "== $b"; i2cdetect -y -r "${b#i2c-}" 0x50 0x57; done'
 
 echo "==> FCH GPIO / IOMUX / PM registers"
 run fch python3 -I "$TOP/scripts/fch_dump.py"
@@ -108,7 +114,8 @@ echo "==> Embedded controller (read-only)"
 run_sh ec 'mount -t debugfs none /sys/kernel/debug 2>/dev/null; modprobe ec_sys write_support=0 2>/dev/null; ls /sys/kernel/debug/ec/ 2>/dev/null; for e in /sys/kernel/debug/ec/ec*; do echo "== $e gpe $(cat $e/gpe 2>/dev/null) use_global_lock $(cat $e/use_global_lock 2>/dev/null)"; od -An -tx1 -v "$e/io"; done'
 
 echo "==> PSP / security"
-run_sh psp 'for d in /sys/bus/pci/drivers/ccp/*/; do [ -d "$d" ] || continue; echo "== $d"; for a in "$d"*; do [ -f "$a" ] && [ -r "$a" ] && case "$(basename $a)" in config|rom|resource*|remove|reset|rescan|driver_override|uevent|modalias|vendor|device|class|subsystem_*|revision|irq|local_cpu*|numa_node|enable|msi_bus|d3cold_allowed|power_state|ari_enabled|broken_parity_status|consistent_dma_mask_bits|dma_mask_bits|current_link_*|max_link_*|*_link*) ;; *) echo "$(basename $a): $(cat $a 2>/dev/null)";; esac; done; done; echo; fwupdmgr security --force 2>/dev/null | head -80'
+run_sh psp 'for d in /sys/bus/pci/drivers/ccp/*/; do [ -d "$d" ] || continue; echo "== $d"; for a in "$d"*; do [ -f "$a" ] && [ -r "$a" ] && case "$(basename $a)" in config|rom|resource*|remove|reset|rescan|driver_override|uevent|modalias|vendor|device|class|subsystem_*|revision|irq|local_cpu*|numa_node|enable|msi_bus|d3cold_allowed|power_state|ari_enabled|broken_parity_status|consistent_dma_mask_bits|dma_mask_bits|current_link_*|max_link_*|*_link*) ;; *) echo "$(basename $a): $(cat $a 2>/dev/null)";; esac; done; done; echo; fwupdmgr security --force 2>/dev/null | head -80; echo; echo "== JSON"; fwupdmgr security --force --json 2>/dev/null'
+run_sh power-limits 'if command -v ryzenadj >/dev/null; then ryzenadj --info; else echo "ryzenadj not installed (optional)"; fi'
 run_sh pmc 'grep -r . /sys/kernel/debug/amd_pmc/ 2>/dev/null | head -50; cat /sys/power/mem_sleep'
 
 echo "==> SPI flash (detection only)"

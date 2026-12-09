@@ -1,0 +1,40 @@
+$ i2cdetect -l 2>/dev/null; echo; ls -l /sys/bus/i2c/devices/; for d in /sys/bus/i2c/devices/*; do [ -f $d/name ] && echo "$d: $(cat $d/name) $(cat $d/firmware_node/path 2>/dev/null)"; done
+i2c-0	smbus     	SMBus PIIX4 adapter port 0 at 0b00	SMBus adapter
+i2c-1	smbus     	SMBus PIIX4 adapter port 2 at 0b00	SMBus adapter
+i2c-2	smbus     	SMBus PIIX4 adapter port 1 at 0b20	SMBus adapter
+i2c-3	i2c       	AMDGPU DM i2c hw bus 0          	I2C adapter
+i2c-4	i2c       	AMDGPU DM i2c hw bus 1          	I2C adapter
+i2c-5	i2c       	AMDGPU DM i2c hw bus 2          	I2C adapter
+i2c-6	i2c       	AMDGPU DM i2c hw bus 3          	I2C adapter
+i2c-7	i2c       	AMDGPU DM aux hw bus 0          	I2C adapter
+i2c-8	i2c       	AMDGPU DM aux hw bus 2          	I2C adapter
+i2c-9	i2c       	AMDGPU DM aux hw bus 3          	I2C adapter
+
+total 0
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 0-0036 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-0/0-0036
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 0-0037 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-0/0-0037
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 0-0050 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-0/0-0050
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-0 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-0
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-1 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-1
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-2 -> ../../../devices/pci0000:00/0000:00:14.0/i2c-2
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-3 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/i2c-3
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-4 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/i2c-4
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-5 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/i2c-5
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-6 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/i2c-6
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-7 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/drm/card1/card1-eDP-1/i2c-7
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-8 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/drm/card1/card1-DP-1/i2c-8
+lrwxrwxrwx 1 root root 0 Dec  9 13:57 i2c-9 -> ../../../devices/pci0000:00/0000:00:08.1/0000:05:00.0/drm/card1/card1-DP-2/i2c-9
+/sys/bus/i2c/devices/0-0036: dummy 
+/sys/bus/i2c/devices/0-0037: dummy 
+/sys/bus/i2c/devices/0-0050: ee1004 
+/sys/bus/i2c/devices/i2c-0: SMBus PIIX4 adapter port 0 at 0b00 
+/sys/bus/i2c/devices/i2c-1: SMBus PIIX4 adapter port 2 at 0b00 
+/sys/bus/i2c/devices/i2c-2: SMBus PIIX4 adapter port 1 at 0b20 
+/sys/bus/i2c/devices/i2c-3: AMDGPU DM i2c hw bus 0 
+/sys/bus/i2c/devices/i2c-4: AMDGPU DM i2c hw bus 1 
+/sys/bus/i2c/devices/i2c-5: AMDGPU DM i2c hw bus 2 
+/sys/bus/i2c/devices/i2c-6: AMDGPU DM i2c hw bus 3 
+/sys/bus/i2c/devices/i2c-7: AMDGPU DM aux hw bus 0 
+/sys/bus/i2c/devices/i2c-8: AMDGPU DM aux hw bus 2 
+/sys/bus/i2c/devices/i2c-9: AMDGPU DM aux hw bus 3 
+[exit 0]

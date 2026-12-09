@@ -1,0 +1,10 @@
+$ for c in /sys/class/drm/card*-*; do echo "$c: $(cat $c/status 2>/dev/null) $(cat $c/enabled 2>/dev/null)"; done; ls /sys/class/drm/card*-*/edid 2>/dev/null
+/sys/class/drm/card1-DP-1: disconnected disabled
+/sys/class/drm/card1-DP-2: disconnected disabled
+/sys/class/drm/card1-eDP-1: connected enabled
+/sys/class/drm/card1-HDMI-A-1: disconnected disabled
+/sys/class/drm/card1-DP-1/edid
+/sys/class/drm/card1-DP-2/edid
+/sys/class/drm/card1-eDP-1/edid
+/sys/class/drm/card1-HDMI-A-1/edid
+[exit 0]

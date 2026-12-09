@@ -1,0 +1,79 @@
+$ for d in /sys/bus/pci/drivers/ccp/*/; do [ -d "$d" ] || continue; echo "== $d"; for a in "$d"*; do [ -f "$a" ] && [ -r "$a" ] && case "$(basename $a)" in config|rom|resource*|remove|reset|rescan|driver_override|uevent|modalias|vendor|device|class|subsystem_*|revision|irq|local_cpu*|numa_node|enable|msi_bus|d3cold_allowed|power_state|ari_enabled|broken_parity_status|consistent_dma_mask_bits|dma_mask_bits|current_link_*|max_link_*|*_link*) ;; *) echo "$(basename $a): $(cat $a 2>/dev/null)";; esac; done; done; echo; fwupdmgr security --force 2>/dev/null | head -80
+== /sys/bus/pci/drivers/ccp/0000:05:00.2/
+anti_rollback_status: 0
+boot_integrity: 0
+bootloader_version: 00.08.00.90
+debug_lock_on: 1
+fused_part: 1
+hsp_tpm_available: 0
+pools: poolinfo - 0.1
+ccp-1_q4            0    0   64  0
+ccp-1_q3            0    0   64  0
+ccp-1_q2            0    0   64  0
+rom_armor_enforced: 0
+rpmc_production_enabled: 0
+rpmc_spirom_available: 0
+tee_version: 00.08.00.90
+tsme_status: 0
+== /sys/bus/pci/drivers/ccp/module/
+coresize: 237568
+import_ns: PCI_IDE
+initsize: 0
+initstate: live
+refcnt: 1
+srcversion: 85400806E13256F8CDE7854
+taint: 
+version: 1.1.0
+
+Host Security ID: [1mHSI:0! (v2.1.10)[0m
+
+[1mHSI-1[0m
+✔ BIOS firmware updates:         [32m[1mEnabled[0m
+✔ Supported CPU:                 [32m[1mValid[0m
+✔ TPM empty PCRs:                [32m[1mValid[0m
+✔ TPM v2.0:                      [32m[1mFound[0m
+✔ UEFI bootservice variables:    [32m[1mLocked[0m
+✔ UEFI platform key:             [32m[1mValid[0m
+✘ SMM locked down:               [31m[1mUnlocked[0m
+
+[1mHSI-2[0m
+✔ BIOS rollback protection:      [32m[1mEnabled[0m
+✔ IOMMU:                         [32m[1mEnabled[0m
+✔ TPM PCR0 reconstruction:       [32m[1mValid[0m
+
+[1mHSI-3[0m
+✔ Suspend-to-ram:                [32m[1mEnabled[0m
+✘ CET Platform:                  [31m[1mNot supported[0m
+✘ Pre-boot DMA protection:       [31m[1mDisabled[0m
+
+[1mHSI-4[0m
+✔ Encrypted RAM:                 [32m[1mEncrypted[0m
+✔ SMAP:                          [32m[1mEnabled[0m
+✘ Hardware disk encryption:      [31m[1mNot supported[0m
+
+[1mRuntime Suffix -![0m
+✔ fwupd plugins:                 [32m[1mUntainted[0m
+✔ Linux swap:                    [32m[1mEncrypted[0m
+✔ Linux kernel:                  [32m[1mUntainted[0m
+✔ UEFI db:                       [32m[1mValid[0m
+✘ Linux kernel lockdown:         [31m[1mDisabled[0m
+✘ UEFI secure boot:              [31m[1mDisabled[0m
+
+This system has a low HSI security level.
+ » https://fwupd.github.io/hsi.html#low-security-level
+
+This system has HSI runtime issues.
+ » https://fwupd.github.io/hsi.html#hsi-runtime-suffix
+
+Host Security Events
+  2026-12-09 16:51:18:  [32m[1m✔[0m CET OS Support changed: Supported → Supported
+  2026-12-09 16:51:18:  [32m[1m✔[0m Fused platform changed: Locked → Locked
+  2026-12-09 16:51:18:  [32m[1m✔[0m Platform secure boot changed: Enabled → Enabled
+  2026-12-09 16:51:18:  [32m[1m✔[0m Platform debugging changed: Locked → Locked
+  2026-12-09 16:51:18:  [32m[1m✔[0m SPI replay protection changed: Enabled → Enabled
+  2026-12-09 16:51:18:  [31m[1m✘[0m SMM locked down changed: Locked → Unlocked
+  2026-12-09 16:51:18:  [31m[1m✘[0m CET Platform changed: Supported → Not supported
+  2026-12-09 16:51:18:  [31m[1m✘[0m Pre-boot DMA protection is disabled
+  2026-12-09 16:51:18:  [32m[1m✔[0m Encrypted RAM changed: Not supported → Encrypted
+
+[exit 0]

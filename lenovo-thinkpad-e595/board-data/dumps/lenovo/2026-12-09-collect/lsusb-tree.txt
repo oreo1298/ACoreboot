@@ -1,0 +1,18 @@
+$ lsusb -tv
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 480M
+    ID 1d6b:0002 Linux Foundation 2.0 root hub
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/4p, 10000M
+    ID 1d6b:0003 Linux Foundation 3.0 root hub
+/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 480M
+    ID 1d6b:0002 Linux Foundation 2.0 root hub
+    |__ Port 001: Dev 002, If 0, Class=Wireless, Driver=btusb, 12M
+        ID 8087:0025 Intel Corp. Wireless-AC 9260 Bluetooth Adapter
+    |__ Port 001: Dev 002, If 1, Class=Wireless, Driver=btusb, 12M
+        ID 8087:0025 Intel Corp. Wireless-AC 9260 Bluetooth Adapter
+    |__ Port 002: Dev 003, If 0, Class=Video, Driver=uvcvideo, 480M
+        ID 5986:2130 Bison Electronics Inc. Integrated Camera
+    |__ Port 002: Dev 003, If 1, Class=Video, Driver=uvcvideo, 480M
+        ID 5986:2130 Bison Electronics Inc. Integrated Camera
+/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 10000M
+    ID 1d6b:0003 Linux Foundation 3.0 root hub
+[exit 0]
