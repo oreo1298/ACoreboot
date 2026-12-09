@@ -1,0 +1,8 @@
+# Owner's flash dump (serials, UEFI variables): kept out of git, see README.md
+/board-data/vendor/dump.bin
+/board-data/vendor/*.exe
+/board-data/vendor/extracted/
+/build/
+/logs/
+/collect/
+/collect-*.tar.gz
