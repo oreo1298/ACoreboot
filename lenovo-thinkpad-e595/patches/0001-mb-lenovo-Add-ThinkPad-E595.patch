@@ -1,4 +1,4 @@
-From 8a04c4a76ac121e1fc5d58a4fdd6bb81b22da4ac Mon Sep 17 00:00:00 2001
+From 1a45aacd280752d308f5959ef686466e77aaa5dd Mon Sep 17 00:00:00 2001
 From: ThinkPad E595 port <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 20:46:27 +0000
 Subject: [PATCH] mb/lenovo: Add ThinkPad E595
@@ -40,7 +40,7 @@ TEST=Builds with SeaBIOS. Not yet run on hardware.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
 ---
- src/mainboard/lenovo/e595/Kconfig            |  64 ++++++
+ src/mainboard/lenovo/e595/Kconfig            |  65 ++++++
  src/mainboard/lenovo/e595/Kconfig.name       |   4 +
  src/mainboard/lenovo/e595/Makefile.mk        |  35 +++
  src/mainboard/lenovo/e595/acpi/ec.asl        | 108 +++++++++
@@ -55,7 +55,7 @@ Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
  src/mainboard/lenovo/e595/mainboard.c        |  54 +++++
  src/mainboard/lenovo/e595/make_apcb.py       |  65 ++++++
  src/mainboard/lenovo/e595/port_descriptors.c | 230 +++++++++++++++++++
- 15 files changed, 934 insertions(+)
+ 15 files changed, 935 insertions(+)
  create mode 100644 src/mainboard/lenovo/e595/Kconfig
  create mode 100644 src/mainboard/lenovo/e595/Kconfig.name
  create mode 100644 src/mainboard/lenovo/e595/Makefile.mk
@@ -74,10 +74,10 @@ Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
 
 diff --git a/src/mainboard/lenovo/e595/Kconfig b/src/mainboard/lenovo/e595/Kconfig
 new file mode 100644
-index 00000000..8eb9663c
+index 00000000..c9bb779c
 --- /dev/null
 +++ b/src/mainboard/lenovo/e595/Kconfig
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +## SPDX-License-Identifier: GPL-2.0-only
 +
 +if BOARD_LENOVO_THINKPAD_E595
@@ -86,8 +86,9 @@ index 00000000..8eb9663c
 +	def_bool y
 +	select SOC_AMD_PICASSO
 +	select BOARD_ROMSIZE_KB_16384
-+	# The EC firmware occupies the first 128 KiB, so the EFS cannot use the
-+	# 0x20000 slot of the vendor layout.
++	# The EFS has to be inside the COREBOOT region, which starts after the
++	# EC firmware and the other flash map areas (board.fmd), so the vendor
++	# EFS slot at 0x20000 is not available.
 +	select AMD_FWM_POSITION_E20000_DEFAULT
 +	select AZALIA_HDA_CODEC_SUPPORT
 +	select HAVE_ACPI_RESUME

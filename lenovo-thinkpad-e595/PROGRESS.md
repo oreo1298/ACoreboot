@@ -21,8 +21,8 @@ Resume rule: after a restart, read this file and DECISIONS.md first.
       exported as `patches/0001-mb-lenovo-Add-ThinkPad-E595.patch`
       (`scripts/setup.sh` re-creates the branch). GPIO and DXIO tables are
       generated from Lenovo's tables (`scripts/gen_gpio.py`, `gen_dxio.py`).
-- [ ] P4 build + checks (`scripts/build.sh`, `scripts/check_rom.py`, E-018)
+- [x] P4 build + checks (`scripts/build.sh`, `scripts/check_rom.py`, E-018)
   - [x] A SeaBIOS: builds, all checks pass
-  - [ ] B EDK2 (MrChromebox)
+  - [x] B EDK2 (MrChromebox): builds, all checks pass
 - [ ] P5 bring-up with the owner. Not before the second collection has
       confirmed IOMUX and the SPD address (E-019).

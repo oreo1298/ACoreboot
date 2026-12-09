@@ -1,0 +1,19 @@
+FMAP REGION: COREBOOT
+Name                           Offset     Type           Size   Comp
+cbfs_master_header             0x0        cbfs header        32 none
+cpu_microcode_8180.bin         0x80       microcode        3200 none
+cpu_microcode_8181.bin         0xd40      microcode        3200 none
+cpu_microcode_8201.bin         0x1a00     microcode        3200 none
+fallback/romstage              0x26c0     stage           28612 LZ4  (45464 decompressed)
+fallback/ramstage              0x9700     stage          111043 LZMA (235088 decompressed)
+config                         0x24940    raw              3605 LZMA (12248 decompressed)
+revision                       0x257c0    raw               762 none
+build_info                     0x25b00    raw                93 none
+fallback/dsdt.aml              0x25bc0    raw             14728 none
+pci1002,15dd.rom               0x29580    optionrom       54272 none
+fallback/payload               0x369c0    simple elf    1816109 none
+efi/logo.bmp                   0x1f2040   raw            150454 none
+(empty)                        0x216c40   null         12157796 none
+apu/amdfw                      0xdaefc0   amdfw         1118208 none
+(empty)                        0xec0000   null           847780 none
+header_pointer                 0xf8efc0   cbfs header         4 none
