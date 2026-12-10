@@ -81,11 +81,31 @@ back is writing your Lenovo firmware back with it. The examples use
    ```bash
    sudo flashrom -p ch341a_spi -c W25Q128.W -w lenovo-thinkpad-e595/out/e595_A_seabios.rom
    ```
+   Before you flash, prepare two USB sticks while the Lenovo BIOS still runs:
+   - a **live USB that also boots in BIOS (legacy) mode**. SeaBIOS cannot
+     start UEFI-only systems, including your installed Linux. The official
+     Arch Linux ISO boots in both modes; write it with `dd` as usual;
+   - any **second stick** (FAT32 is fine) with a copy of the
+     `lenovo-thinkpad-e595` folder. The collector runs from there and saves
+     its archive next to itself.
 4. Reconnect the battery and AC, and power on. The first boot trains the
-   memory and can take up to a minute before the screen shows anything. Boot
-   your Linux USB from the SeaBIOS menu (Esc).
-5. If Linux boots: run `collect.sh` again (Step 1) and send the archive; it
-   now also contains the coreboot log.
+   memory and can take up to a minute before the screen shows anything.
+   Press Esc for the SeaBIOS boot menu and pick the live USB. In the live
+   USB's own menu, press Tab (BIOS-mode Arch ISO) and add `iomem=relaxed`
+   to the kernel command line.
+5. If Linux boots: plug in the second stick, mount it and run the collector
+   from it:
+   ```bash
+   mount /dev/sdX1 /mnt
+   ```
+   ```bash
+   bash /mnt/lenovo-thinkpad-e595/scripts/collect.sh
+   ```
+   (`/dev/sdX1`: the second stick, see `lsblk`.) The live system runs as
+   root. If the script lists missing tools, install them into the live
+   system first (network needed): `pacman -Sy --needed python acpica
+   dmidecode pciutils usbutils i2c-tools lm_sensors`. The archive now also
+   contains the coreboot log. Send it, then shut down.
 6. If nothing appears after two minutes: hold the power button for 10 s,
    disconnect the battery and AC, and write `read1.bin` back with `-w`.
 
