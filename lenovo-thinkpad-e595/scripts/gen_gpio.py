@@ -11,19 +11,28 @@ Sources, in order of authority (DECISIONS.md E-011):
      Entries flagged "keep pad" only select the function; their pad bits
      are taken from the runtime register so they are left as Lenovo leaves
      them.
-  2. The runtime control registers (collect.sh fch.txt) for the pins Lenovo
-     changes after PEI:
+  2. The runtime IOMUX and control registers (collect.sh fch.txt, collection
+     2026-12-09 14:55, read with byte loads) for the pins Lenovo changes
+     after PEI or configures outside the CPM table:
        GPIO2  - GEVENT8 -> GPE 8 (lid / sleep button wake), exact register
        GPIO22 - GEVENT3 -> GPE 3 (EC SCI), exact register
+       GPIO6  - DEVSLP1 in the CPM table, GPIO input without pull at runtime
        GPIO27 - output high in S0 (input/pull-down in the CPM table; Lenovo's
                 AmdCpmOemSmm drives it low together with GPIO40/140, so it
                 behaves as an enable whose S0 level is high)
+       GPIO40 - not in the CPM table; GPIO input without pull at runtime
      They go into the ramstage table, applied in the mainboard init before
-     FSP-S trains PCIe. GEVENT trigger (falling edge) is from the CPM GEVENT
-     table ($A11).
+     FSP-S trains PCIe, with the exact runtime register. GEVENT trigger
+     (falling edge) is from the CPM GEVENT table ($A11).
 GPIO21 (Fn-lock LED, driven by Lenovo's ACPI WFIO method) keeps the CPM level:
 the runtime level only reflects the Fn-lock state at capture time.
-Pins absent from the CPM table are not touched.
+GPIO95-100 (SD0 pins; GPIO inputs with pulls at runtime) are left alone:
+coreboot's Picasso support does not declare them as pins (only their IOMUX
+values), so they keep their default.
+
+The script stops if the live IOMUX of a CPM pin differs from the CPM table
+(other than the pins above), or if a pin outside the CPM table is not listed
+above: every pin with an IOMUX is accounted for.
 """
 import re
 import struct
@@ -42,7 +51,8 @@ PU, PD = 1 << 20, 1 << 21
 OUT_VAL, OUT_EN = 1 << 22, 1 << 23
 
 RAMSTAGE_SCI = {2: "EDGE_LOW", 22: "EDGE_LOW"}   # pin -> GEVENT trigger ($A11)
-RAMSTAGE_RUNTIME = {27}
+RAMSTAGE_RUNTIME = {6, 27, 40}
+NOT_A_COREBOOT_PIN = {95, 96, 97, 98, 99, 100}  # no GPIO_n pin define
 
 
 def cpm_table(path):
@@ -65,6 +75,30 @@ def runtime_regs(path):
         if m:
             regs[int(m.group(2))] = int(m.group(3), 16)
     return regs
+
+
+def runtime_iomux(path):
+    """IOMUX bytes from the '# IOMUX' section of fch.txt."""
+    mux, sec = {}, None
+    for line in open(path):
+        if line.startswith("# "):
+            sec = line.split()[1]
+            continue
+        m = re.match(r"0x0d([0-9a-f]{2})((?: [0-9a-f]{2}){16})$", line.strip())
+        if sec == "IOMUX" and m:
+            for i, b in enumerate(m.group(2).split()):
+                mux[int(m.group(1), 16) + i] = int(b, 16)
+    assert len(mux) == 256, "fch.txt has no valid IOMUX section"
+    return mux
+
+
+def pin_defines(path):
+    pins = set()
+    for line in open(path):
+        m = re.match(r"#define GPIO_(\d+)\s+(\d+)\s*$", line)
+        if m and m.group(1) == m.group(2):
+            pins.add(int(m.group(1)))
+    return pins
 
 
 def mux_names(path):
@@ -135,12 +169,43 @@ def early_entry(pin, s, rt, names):
     return "PAD_NFO(%s, %s, %s)" % (pinname, func, lvl), "CPM %04x" % s
 
 
+def runtime_entry(pin, rt, func):
+    """Exact runtime state of a pin Lenovo sets after PEI."""
+    plain_input = not rt & (OUT_EN | INT_STS | INT_DEL | WAKE_S0I3 | WAKE_S3 | WAKE_S45
+                            | TRIG_LEVEL | ACTIVE_MASK)
+    if func == "GPIOxx" and plain_input:
+        return "PAD_GPI(GPIO_%d, %s)" % (pin, pull(rt))
+    return "PAD_CFG_STRUCT(GPIO_%d, GPIO_%d_IOMUX_%s,\n\t\t%s)" % (
+        pin, pin, func, control_expr(rt))
+
+
 def main():
     regs = runtime_regs(sys.argv[1])
+    iomux = runtime_iomux(sys.argv[1])
     cpm = cpm_table(sys.argv[2])
     names = mux_names(sys.argv[3])
+    cpm_pins = {pin for pin, _ in cpm}
+    pins = pin_defines(sys.argv[3])
+    assert not NOT_A_COREBOOT_PIN & pins, "NOT_A_COREBOOT_PIN has defined pins"
+    assert (cpm_pins | RAMSTAGE_RUNTIME) <= pins, "pin without a GPIO_n define"
+
+    # Every pin with an IOMUX must be accounted for
+    for pin in sorted({p for p, _ in names}):
+        live = names.get((pin, iomux[pin]))
+        assert live, "GPIO%d: live IOMUX %d has no name" % (pin, iomux[pin])
+        if pin in cpm_pins:
+            want = names[(pin, (dict(cpm)[pin] >> 8) & 3)]
+            assert live == want or pin in RAMSTAGE_RUNTIME, \
+                "GPIO%d: live IOMUX %s, CPM table %s" % (pin, live, want)
+        elif pin not in NOT_A_COREBOOT_PIN:
+            assert pin in RAMSTAGE_RUNTIME, \
+                "GPIO%d (%s, %08x) is not in the CPM table" % (pin, live, regs[pin])
 
     early, late = [], []
+    for pin in sorted(RAMSTAGE_RUNTIME - cpm_pins):
+        rt = regs[pin]
+        late.append((pin, runtime_entry(pin, rt, names[(pin, iomux[pin])]),
+                     "not in CPM table; runtime %08x" % rt))
     for pin, s in sorted(cpm):
         rt = regs[pin]
         early.append((pin,) + early_entry(pin, s, rt, names))
@@ -151,8 +216,9 @@ def main():
                          % (pin, pin, ctl, RAMSTAGE_SCI[pin]),
                          "runtime %08x" % rt))
         elif pin in RAMSTAGE_RUNTIME:
-            late.append((pin, "PAD_CFG_STRUCT(GPIO_%d, GPIO_%d_IOMUX_GPIOxx,\n\t\t%s)"
-                         % (pin, pin, control_expr(rt)), "runtime %08x" % rt))
+            late.append((pin, runtime_entry(pin, rt, names[(pin, iomux[pin])]),
+                         "runtime %08x" % rt))
+    late.sort()
 
     print("/* SPDX-License-Identifier: GPL-2.0-only */")
     print()

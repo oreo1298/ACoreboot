@@ -1,4 +1,4 @@
-From 1a45aacd280752d308f5959ef686466e77aaa5dd Mon Sep 17 00:00:00 2001
+From 6cbd3df5ff79fc834250b57a4021919c2fc8e300 Mon Sep 17 00:00:00 2001
 From: ThinkPad E595 port <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 20:46:27 +0000
 Subject: [PATCH] mb/lenovo: Add ThinkPad E595
@@ -15,9 +15,11 @@ The port is based on the vendor firmware (BIOS R11ET51W):
   slot at 0x20000 to 0xE20000. Its SPI settings (Quad 1-4-4, 66 MHz) are
   those of the vendor EFS.
 - GPIO: the vendor's AMD CPM GPIO init table, applied in the bootblock.
-  GPIO2 (GEVENT8) and GPIO22 (GEVENT3, the EC SCI#) are routed to SCI as
-  in the vendor's GEVENT table. GPIO27 is set as the vendor firmware sets
-  it later, before FSP-S.
+  Its pin functions match the IOMUX the vendor firmware leaves at
+  runtime, except GPIO6. GPIO2 (GEVENT8) and GPIO22 (GEVENT3, the EC
+  SCI#) are routed to SCI as in the vendor's GEVENT table. GPIO6, GPIO27
+  and GPIO40 are set as the vendor firmware leaves them at runtime,
+  before FSP-S.
 - PCIe and display: DXIO and DDI descriptors from the vendor's CPM
   tables, one set for Picasso and one for the reduced I/O (Dali) parts.
   PCIe reference clocks as the vendor firmware leaves them.
@@ -31,11 +33,15 @@ The port is based on the vendor firmware (BIOS R11ET51W):
   makes no EC writes at boot.
 - HDA verbs for the Conexant CX11880, from the codec's pin configuration
   under the vendor firmware.
+- Power and thermal limits: the lowest of the vendor's eight DYTC sets
+  (12 W sustained, fast and slow PPT; 70 C). The vendor ACPI switches to
+  that set when the EC asks for it; this port does not handle the EC's
+  request, so it stays there.
 
-Not implemented: TPM, HKEY (hotkeys, brightness keys), USB over-current
-mapping. Power limits are the SoC defaults.
+Not implemented: TPM, HKEY (hotkeys, brightness keys, battery charge
+thresholds, DYTC), USB over-current mapping.
 
-TEST=Builds with SeaBIOS. Not yet run on hardware.
+TEST=Builds with SeaBIOS and EDK2. Not yet run on hardware.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
@@ -47,15 +53,15 @@ Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
  src/mainboard/lenovo/e595/board.fmd          |   9 +
  src/mainboard/lenovo/e595/board_info.txt     |   6 +
  src/mainboard/lenovo/e595/bootblock.c        |  13 ++
- src/mainboard/lenovo/e595/devicetree.cb      |  51 ++++
+ src/mainboard/lenovo/e595/devicetree.cb      |  64 ++++++
  src/mainboard/lenovo/e595/dsdt.asl           |  65 ++++++
- src/mainboard/lenovo/e595/gpio.c             | 187 +++++++++++++++
+ src/mainboard/lenovo/e595/gpio.c             | 191 +++++++++++++++
  src/mainboard/lenovo/e595/gpio.h             |   9 +
  src/mainboard/lenovo/e595/hda_verb.c         |  34 +++
  src/mainboard/lenovo/e595/mainboard.c        |  54 +++++
  src/mainboard/lenovo/e595/make_apcb.py       |  65 ++++++
  src/mainboard/lenovo/e595/port_descriptors.c | 230 +++++++++++++++++++
- 15 files changed, 935 insertions(+)
+ 15 files changed, 952 insertions(+)
  create mode 100644 src/mainboard/lenovo/e595/Kconfig
  create mode 100644 src/mainboard/lenovo/e595/Kconfig.name
  create mode 100644 src/mainboard/lenovo/e595/Makefile.mk
@@ -356,10 +362,10 @@ index 00000000..d208e569
 +}
 diff --git a/src/mainboard/lenovo/e595/devicetree.cb b/src/mainboard/lenovo/e595/devicetree.cb
 new file mode 100644
-index 00000000..8ecd850d
+index 00000000..b2fb0b2a
 --- /dev/null
 +++ b/src/mainboard/lenovo/e595/devicetree.cb
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,64 @@
 +# SPDX-License-Identifier: GPL-2.0-only
 +
 +chip soc/amd/picasso
@@ -388,6 +394,19 @@ index 00000000..8ecd850d
 +	register "gpp_clk_config[6]" = "GPP_CLK_OFF"
 +
 +	register "pspp_policy" = "DXIO_PSPP_BALANCED"
++
++	# Power and thermal limits: the lowest of Lenovo's eight DYTC sets
++	# (ACPI HKEY SPL7, FPP7, SPP7, TCL7, STC7). Lenovo switches to this set
++	# when the EC asks for it (query 0x8B). This port does not handle that
++	# request yet, so it stays at the set that covers every case.
++	register "sustained_power_limit_mW" = "12000"
++	register "fast_ppt_limit_mW" = "12000"
++	register "slow_ppt_limit_mW" = "12000"
++	register "stapm_time_constant_s" = "50"
++	# Not set by Lenovo; required for the PPT limits to apply. As on the
++	# other Picasso laptops (google/zork).
++	register "slow_ppt_time_constant_s" = "5"
++	register "thermctl_limit_degreeC" = "70"
 +
 +	device domain 0 on
 +		subsystemid 0x17aa 0x5124 inherit
@@ -484,10 +503,10 @@ index 00000000..db84bd23
 +}
 diff --git a/src/mainboard/lenovo/e595/gpio.c b/src/mainboard/lenovo/e595/gpio.c
 new file mode 100644
-index 00000000..7bd3c6d7
+index 00000000..ef0ddde9
 --- /dev/null
 +++ b/src/mainboard/lenovo/e595/gpio.c
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,191 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +/*
@@ -573,7 +592,7 @@ index 00000000..7bd3c6d7
 +	PAD_GPI(GPIO_69, PULL_DOWN),
 +	/* GPIO70: CPM 08c2 */
 +	PAD_GPI(GPIO_70, PULL_DOWN),
-+	/* GPIO74: keep pad (runtime 00050800) */
++	/* GPIO74: keep pad (runtime 00040800) */
 +	PAD_NF(GPIO_74, LPCCLK0, PULL_NONE),
 +	/* GPIO75: CPM 0ac2 */
 +	PAD_GPI(GPIO_75, PULL_DOWN),
@@ -657,6 +676,8 @@ index 00000000..7bd3c6d7
 +	PAD_CFG_STRUCT_FLAGS(GPIO_2, GPIO_2_IOMUX_GPIOxx,
 +		GPIO_PULLUP_ENABLE | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_LOW | GPIO_INT_ENABLE_STATUS | GPIO_WAKE_S4_S5,
 +		GPIO_FLAG_EVENT_TRIGGER_EDGE_LOW | GPIO_FLAG_SCI),
++	/* GPIO6: runtime 00040000 */
++	PAD_GPI(GPIO_6, PULL_NONE),
 +	/* GPIO22: runtime 00150000 */
 +	PAD_CFG_STRUCT_FLAGS(GPIO_22, GPIO_22_IOMUX_GPIOxx,
 +		GPIO_PULLUP_ENABLE | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_HIGH,
@@ -664,6 +685,8 @@ index 00000000..7bd3c6d7
 +	/* GPIO27: runtime 00e50000 */
 +	PAD_CFG_STRUCT(GPIO_27, GPIO_27_IOMUX_GPIOxx,
 +		GPIO_PULLDOWN_ENABLE | GPIO_OUTPUT_OUT_HIGH | GPIO_TRIGGER_EDGE | GPIO_ACTIVE_HIGH),
++	/* GPIO40: not in CPM table; runtime 00040000 */
++	PAD_GPI(GPIO_40, PULL_NONE),
 +};
 +
 +void mainboard_program_early_gpios(void)

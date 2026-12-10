@@ -14,8 +14,9 @@
 # EC region byte-identical, EFS at 0xE20000 with the vendor SPI settings,
 # FMAP as in board.fmd, APCB patched as intended.
 #
-# The images contain Lenovo's EC firmware (the first 128 KiB of the dump)
-# and are not tested on hardware yet, so out/*.rom is git-ignored.
+# The images contain Lenovo's EC firmware (the first 128 KiB of the dump,
+# identical to the copy in Lenovo's BIOS 1.53 package, no machine data).
+# out/SHA256SUMS lists the committed images.
 #
 # Needs ./coreboot on branch 'ports' (lenovo-thinkpad-e595/scripts/setup.sh).
 set -euo pipefail

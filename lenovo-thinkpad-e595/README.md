@@ -4,10 +4,11 @@ A coreboot port for the ThinkPad E595 (AMD Ryzen 3000 "Picasso", BIOS family
 R11ET). This folder is separate from the ASUS PRIME B360M-C port in the
 repository root.
 
-> **Status: the port builds, not yet tested on hardware. Do not flash it
-> yet.** A second data collection under the Lenovo BIOS (below) has to
-> confirm the pin functions and the memory SPD address first. Progress:
+> **Status: the port builds and is ready for a first boot test, which has
+> not happened yet.** Both data collections are analysed. Progress:
 > [PROGRESS.md](PROGRESS.md); open risks: [DECISIONS.md](DECISIONS.md) E-019.
+> Until hotkey/EC power events are handled, the CPU runs at Lenovo's lowest
+> power setting (12 W, 70 °C; E-020).
 
 ## What we know so far
 
@@ -51,6 +52,43 @@ The script only reads. It records:
 Serial numbers, UUIDs and MAC addresses are redacted. It ends with
 `lenovo-thinkpad-e595/collect-<time>.tar.gz`; send that file.
 
+## Step 2: first boot with coreboot (variant A, SeaBIOS)
+
+Only with the 1.8 V programmer at hand: if the image does not boot, the way
+back is writing your Lenovo firmware back with it. The examples use
+`-p ch341a_spi`; use your programmer's name.
+
+1. Shut down, unplug the AC adapter, and disconnect the internal battery
+   (bottom cover off) before you clip onto the flash chip.
+2. Read the chip twice. Both reads must be identical, which shows the clip
+   connects well. Keep `read1.bin`: it is your newest backup.
+   ```bash
+   sudo flashrom -p ch341a_spi -c W25Q128.W -r read1.bin
+   ```
+   ```bash
+   sudo flashrom -p ch341a_spi -c W25Q128.W -r read2.bin
+   ```
+   ```bash
+   cmp read1.bin read2.bin && cmp -n 131072 read1.bin lenovo-thinkpad-e595/board-data/vendor/dump.bin && echo OK
+   ```
+   The second `cmp` checks that the EC firmware on the chip is the one the
+   image carries. If it prints a difference, stop and send me `read1.bin`'s
+   first 128 KiB.
+3. Check the image and write it (flashrom verifies after writing):
+   ```bash
+   sha256sum -c lenovo-thinkpad-e595/out/SHA256SUMS
+   ```
+   ```bash
+   sudo flashrom -p ch341a_spi -c W25Q128.W -w lenovo-thinkpad-e595/out/e595_A_seabios.rom
+   ```
+4. Reconnect the battery and AC, and power on. The first boot trains the
+   memory and can take up to a minute before the screen shows anything. Boot
+   your Linux USB from the SeaBIOS menu (Esc).
+5. If Linux boots: run `collect.sh` again (Step 1) and send the archive; it
+   now also contains the coreboot log.
+6. If nothing appears after two minutes: hold the power button for 10 s,
+   disconnect the battery and AC, and write `read1.bin` back with `-w`.
+
 ## Files
 
 - `board-data/vendor/`: your flash dump (`dump.bin`) and the Lenovo BIOS 1.53
@@ -68,8 +106,10 @@ Serial numbers, UUIDs and MAC addresses are redacted. It ends with
     and PCIe tables and its APCB from Lenovo's data;
   - `apcb_dump.py`, `gpio_decode.py`: analysis helpers.
 - `patches/`: the coreboot board port as a patch (no vendor binaries).
-- `out/`: build outputs. The `.rom` files are git-ignored: they carry
-  Lenovo's EC firmware and are not tested yet.
+- `out/`: the images (`e595_A_seabios.rom`, `e595_B_edk2.rom`), their
+  `.config`, CBFS listings and `SHA256SUMS`. Each image carries Lenovo's EC
+  firmware from the first 128 KiB of your dump, which is identical to the
+  copy in Lenovo's BIOS 1.53 package and holds no machine data.
 
 ## Safety rules for this port
 

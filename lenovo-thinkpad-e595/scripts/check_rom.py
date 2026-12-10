@@ -14,8 +14,12 @@ Checks (exit status 1 on any failure):
   - the EFS PSP directory pointer leads to a "$PSP" directory;
   - the APCB differs from AMD's Mandolin APCB only in the SPD address of
     channel B DIMM 0 (0xA2 -> 0xA4) and the checksum, and is in the image;
-  - .config: no serial console, SERIRQ continuous mode.
+  - .config: no serial console, SERIRQ continuous mode;
+  - static.c (next to .config): the power and thermal limits are Lenovo's
+    lowest DYTC set (DECISIONS E-020), not higher.
 """
+import os
+import re
 import struct
 import sys
 
@@ -26,6 +30,12 @@ EFS_SEARCH = (0xFA0000, 0xF20000, 0xE20000, 0xC20000, 0x820000, 0x020000)
 FMAP_EXPECT = [("SI_ALL", 0x0, 0x1000000), ("EC", 0x0, 0x20000),
                ("RW_MRC_CACHE", 0x20000, 0x10000), ("SMMSTORE", 0x30000, 0x40000),
                ("FMAP", 0x70000, 0x1000), ("COREBOOT", 0x71000, 0xf8f000)]
+
+# Lenovo DYTC set 7 (ACPI HKEY SPL7/FPP7/SPP7/TCL7/STC7); slow PPT time
+# constant as on google/zork (Lenovo does not set it)
+LIMITS = {"sustained_power_limit_mW": 12000, "fast_ppt_limit_mW": 12000,
+          "slow_ppt_limit_mW": 12000, "stapm_time_constant_s": 50,
+          "slow_ppt_time_constant_s": 5, "thermctl_limit_degreeC": 70}
 
 fails = []
 
@@ -88,6 +98,12 @@ def main():
 
     check("# CONFIG_CONSOLE_SERIAL is not set" in config, "no serial console")
     check("CONFIG_SERIRQ_CONTINUOUS_MODE=y" in config, "SERIRQ continuous mode")
+
+    static = open(os.path.join(os.path.dirname(sys.argv[5]),
+                               "mainboard/lenovo/e595/static.c")).read()
+    for field, want in LIMITS.items():
+        got = re.findall(r"\.%s = (\d+)," % field, static)
+        check(got == [str(want)], "%s = %s (Lenovo: %d)" % (field, "/".join(got) or "unset", want))
 
     if fails:
         print("%d check(s) FAILED" % len(fails))

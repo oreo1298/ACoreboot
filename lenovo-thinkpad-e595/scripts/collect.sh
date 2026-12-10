@@ -118,6 +118,9 @@ run_sh psp 'for d in /sys/bus/pci/drivers/ccp/*/; do [ -d "$d" ] || continue; ec
 run_sh power-limits 'if command -v ryzenadj >/dev/null; then ryzenadj --info; else echo "ryzenadj not installed (optional)"; fi'
 run_sh pmc 'grep -r . /sys/kernel/debug/amd_pmc/ 2>/dev/null | head -50; cat /sys/power/mem_sleep'
 
+echo "==> coreboot log (only under coreboot)"
+run_sh coreboot 'grep -q coreboot /sys/class/dmi/id/bios_vendor 2>/dev/null || { echo "not running coreboot"; exit 0; }; modprobe memconsole-coreboot 2>/dev/null; if [ -r /sys/firmware/log ]; then cat /sys/firmware/log; elif command -v cbmem >/dev/null; then cbmem -c; else echo "no access to the coreboot log: install cbmem (coreboot-utils)"; fi; command -v cbmem >/dev/null && cbmem -t'
+
 echo "==> SPI flash (detection only)"
 run_sh flash 'command -v flashrom >/dev/null && flashrom -p internal --flash-name 2>&1 | tail -5'
 

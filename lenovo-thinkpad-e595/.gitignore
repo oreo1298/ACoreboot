@@ -6,7 +6,4 @@
 /logs/
 /collect/
 /collect-*.tar.gz
-# Images from scripts/build.sh: not tested on hardware yet, and they carry
-# Lenovo's EC firmware. Rebuild them with scripts/build.sh.
-/out/*.rom
 __pycache__/
