@@ -14,6 +14,12 @@ Checks (exit status 1 on any failure):
   - the EFS PSP directory pointer leads to a "$PSP" directory;
   - the APCB differs from AMD's Mandolin APCB only in the SPD address of
     channel B DIMM 0 (0xA2 -> 0xA4) and the checksum, and is in the image;
+  - every file a bootable image needs is in CBFS: FSP-M and FSP-S, both
+    AMD VBIOS images (pci1002,15d8.rom for Picasso, the E595's GPU;
+    pci1002,15dd.rom for Raven2/Dali), romstage, ramstage, payload, DSDT,
+    the AMD firmware;
+  - graphics: SeaBIOS runs the VBIOS itself; with EDK2 coreboot runs it and
+    sets a VESA framebuffer;
   - .config: no serial console, SERIRQ continuous mode;
   - static.c (next to .config): the power and thermal limits are Lenovo's
     lowest DYTC set (DECISIONS E-020), not higher.
@@ -36,6 +42,10 @@ FMAP_EXPECT = [("SI_ALL", 0x0, 0x1000000), ("EC", 0x0, 0x20000),
 LIMITS = {"sustained_power_limit_mW": 12000, "fast_ppt_limit_mW": 12000,
           "slow_ppt_limit_mW": 12000, "stapm_time_constant_s": 50,
           "slow_ppt_time_constant_s": 5, "thermctl_limit_degreeC": 70}
+
+CBFS_REQUIRED = ("fspm.bin", "fsps.bin", "pci1002,15d8.rom", "pci1002,15dd.rom",
+                 "fallback/romstage", "fallback/ramstage", "fallback/payload",
+                 "fallback/dsdt.aml", "apu/amdfw")
 
 fails = []
 
@@ -95,6 +105,16 @@ def main():
     if len(diff) == 2:
         check((mandolin[diff[1]], apcb[diff[1]]) == (0xA2, 0xA4), "APCB SPD address 0xA2 -> 0xA4")
     check(rom.find(apcb) >= 0, "patched APCB is in the image")
+
+    for name in CBFS_REQUIRED:
+        check(rom.find(name.encode() + b"\0") >= 0, "CBFS has %s" % name)
+    check("CONFIG_ADD_FSP_BINARIES=y" in config, "FSP binaries added")
+    check("CONFIG_VGA_BIOS=y" in config, "VBIOS added")
+    if "CONFIG_PAYLOAD_SEABIOS=y" in config:
+        check("CONFIG_NO_GFX_INIT=y" in config, "SeaBIOS runs the VBIOS")
+    else:
+        check("CONFIG_VGA_ROM_RUN=y" in config and "CONFIG_VBE_LINEAR_FRAMEBUFFER=y" in config,
+              "coreboot runs the VBIOS and sets a VESA framebuffer")
 
     check("# CONFIG_CONSOLE_SERIAL is not set" in config, "no serial console")
     check("CONFIG_SERIRQ_CONTINUOUS_MODE=y" in config, "SERIRQ continuous mode")

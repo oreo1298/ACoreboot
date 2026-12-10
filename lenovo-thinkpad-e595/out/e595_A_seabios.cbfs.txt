@@ -5,16 +5,19 @@ cpu_microcode_8180.bin         0x80       microcode        3200 none
 cpu_microcode_8181.bin         0xd40      microcode        3200 none
 cpu_microcode_8201.bin         0x1a00     microcode        3200 none
 fallback/romstage              0x26c0     stage           28636 LZ4  (45464 decompressed)
-fallback/ramstage              0x9700     stage          107292 LZMA (222400 decompressed)
-config                         0x23a80    raw              3421 LZMA (11729 decompressed)
-revision                       0x24840    raw               768 none
-build_info                     0x24b80    raw                93 none
-fallback/dsdt.aml              0x24c40    raw             14728 none
-pci1002,15dd.rom               0x28600    optionrom       54272 none
-fallback/payload               0x35a40    simple elf      71794 none
-payload_config                 0x47300    raw              1639 none
-payload_revision               0x479c0    raw               237 none
-(empty)                        0x47b00    null         14054564 none
+fallback/ramstage              0x9700     stage          105268 LZMA (217676 decompressed)
+config                         0x232c0    raw              3409 LZMA (11775 decompressed)
+revision                       0x24080    raw               768 none
+build_info                     0x243c0    raw                93 none
+fallback/dsdt.aml              0x24480    raw             14728 none
+fspm.bin                       0x27e40    fsp             99678 LZMA (307200 decompressed)
+fsps.bin                       0x40400    fsp             91463 LZMA (253952 decompressed)
+pci1002,15d8.rom               0x56980    optionrom       54272 none
+pci1002,15dd.rom               0x63dc0    optionrom       54272 none
+fallback/payload               0x71200    simple elf      71794 none
+payload_config                 0x82ac0    raw              1639 none
+payload_revision               0x83180    raw               237 none
+(empty)                        0x832c0    null         13810916 none
 apu/amdfw                      0xdaefc0   amdfw         1118208 none
 (empty)                        0xec0000   null           847780 none
 header_pointer                 0xf8efc0   cbfs header         4 none

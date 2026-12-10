@@ -1,4 +1,4 @@
-From 6cbd3df5ff79fc834250b57a4021919c2fc8e300 Mon Sep 17 00:00:00 2001
+From 9623c5f2edcd089c55cc83f14994d4bd29183e1e Mon Sep 17 00:00:00 2001
 From: ThinkPad E595 port <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 20:46:27 +0000
 Subject: [PATCH] mb/lenovo: Add ThinkPad E595
@@ -46,7 +46,7 @@ TEST=Builds with SeaBIOS and EDK2. Not yet run on hardware.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
 ---
- src/mainboard/lenovo/e595/Kconfig            |  65 ++++++
+ src/mainboard/lenovo/e595/Kconfig            |  70 ++++++
  src/mainboard/lenovo/e595/Kconfig.name       |   4 +
  src/mainboard/lenovo/e595/Makefile.mk        |  35 +++
  src/mainboard/lenovo/e595/acpi/ec.asl        | 108 +++++++++
@@ -61,7 +61,7 @@ Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
  src/mainboard/lenovo/e595/mainboard.c        |  54 +++++
  src/mainboard/lenovo/e595/make_apcb.py       |  65 ++++++
  src/mainboard/lenovo/e595/port_descriptors.c | 230 +++++++++++++++++++
- 15 files changed, 952 insertions(+)
+ 15 files changed, 957 insertions(+)
  create mode 100644 src/mainboard/lenovo/e595/Kconfig
  create mode 100644 src/mainboard/lenovo/e595/Kconfig.name
  create mode 100644 src/mainboard/lenovo/e595/Makefile.mk
@@ -80,10 +80,10 @@ Claude-Session: https://claude.ai/code/session_01TC8GAeEWa93kWAEDJYEMRk
 
 diff --git a/src/mainboard/lenovo/e595/Kconfig b/src/mainboard/lenovo/e595/Kconfig
 new file mode 100644
-index 00000000..c9bb779c
+index 00000000..bb285d00
 --- /dev/null
 +++ b/src/mainboard/lenovo/e595/Kconfig
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,70 @@
 +## SPDX-License-Identifier: GPL-2.0-only
 +
 +if BOARD_LENOVO_THINKPAD_E595
@@ -120,6 +120,11 @@ index 00000000..c9bb779c
 +
 +config ONBOARD_VGA_IS_PRIMARY
 +	default y
++
++# Add AMD's VBIOS images (Picasso and Raven2/Dali) so coreboot can
++# initialize the display, as google/zork does.
++config VGA_BIOS
++	default y if USE_AMD_BLOBS
 +
 +config LENOVO_E595_EC_FIRMWARE
 +	string "EC firmware region file"

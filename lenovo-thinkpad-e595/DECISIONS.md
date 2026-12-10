@@ -393,15 +393,34 @@ of channel B (E-006), the EC bus (E-010).
 
 ## E-021 Display and payloads — H
 
-- coreboot runs AMD's generic Picasso VBIOS (`3rdparty/amd_blobs`), as the
-  Picasso reference boards do.
-- **A (SeaBIOS):** VGA text mode, which SeaBIOS uses directly. It is the
+- The display is brought up by AMD's generic Picasso VBIOS
+  (`3rdparty/amd_blobs/picasso/PicassoGenericVbios.bin`, CBFS
+  `pci1002,15d8.rom`; the E595's GPU is 1002:15d8). Picasso has no FSP GOP
+  in coreboot; its boards (google/zork) run the VBIOS. The Raven2 VBIOS
+  (`pci1002,15dd.rom`) is added as well, for Dali parts.
+- **A (SeaBIOS):** coreboot's default with SeaBIOS (`NO_GFX_INIT`): SeaBIOS
+  runs the VBIOS from CBFS itself and uses VGA text mode. A is the
   first-boot image: the simplest payload, no flash writes from the payload,
-  and a visible menu as soon as coreboot hands over. It boots BIOS-mode
-  media only (a live USB is fine), not a UEFI-only installed system.
-- **B (EDK2):** EDK2 needs a linear framebuffer, so the VBIOS sets VESA mode
-  0x118 (1024x768, 32 bpp; `FRAMEBUFFER_SET_VESA_MODE`, as google/zork
-  does). The first B build lacked it and would have shown nothing. EDK2
-  writes UEFI variables to SMMSTORE through SMM. It boots UEFI installs
-  (the owner's Linux boots through UEFI under the Lenovo BIOS: BGRT/UEFI
-  ACPI tables present).
+  a visible menu as soon as coreboot hands over. It boots BIOS-mode media
+  only (a live USB is fine), not a UEFI-only installed system.
+- **B (EDK2):** coreboot runs the VBIOS (`VGA_ROM_RUN`) and has it set VESA
+  mode 0x118 (1024x768, 32 bpp; `FRAMEBUFFER_SET_VESA_MODE`, as google/zork
+  does), which EDK2 uses as its framebuffer. EDK2 writes UEFI variables to
+  SMMSTORE through SMM. It boots UEFI installs (the owner's Linux boots
+  through UEFI under the Lenovo BIOS).
+
+## E-022 First flash of B: no video — missing FSP and VBIOS — H
+
+- The owner flashed B (built before this entry) and got no video.
+- Cause: the images were built without `USE_AMD_BLOBS`. Without it,
+  coreboot leaves out FSP-M and FSP-S (`ADD_FSP_BINARIES` off) and the board
+  did not add the Picasso VBIOS (`VGA_BIOS` off). Without FSP-M there is no
+  memory init: coreboot stops in romstage. Every earlier A and B image had
+  this fault; `check_rom.py` did not look at CBFS contents.
+- Fix: `common.defconfig` sets `USE_AMD_BLOBS`, `ADD_FSP_BINARIES` and
+  `VGA_BIOS` (the board Kconfig also defaults `VGA_BIOS` with AMD blobs, as
+  google/zork does). `check_rom.py` now requires fspm.bin, fsps.bin, both
+  VBIOS images, romstage, ramstage, payload, DSDT and amdfw in CBFS, and the
+  graphics settings of E-021. The old images fail those checks.
+- The `.config` diff from enabling `USE_AMD_BLOBS` is only: FSP files added,
+  VBIOS added, graphics init per E-021. Nothing else changed.

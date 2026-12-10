@@ -1,3 +1,6 @@
 # Variant A: SeaBIOS (first-boot image: simplest payload, legacy boot)
 CONFIG_PAYLOAD_SEABIOS=y
+# coreboot's default with SeaBIOS: SeaBIOS runs the VBIOS (pci1002,15d8.rom
+# from CBFS) itself and keeps VGA text mode.
+CONFIG_NO_GFX_INIT=y
 CONFIG_SEABIOS_STABLE=y

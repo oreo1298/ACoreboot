@@ -26,5 +26,7 @@ Resume rule: after a restart, read this file and DECISIONS.md first.
 - [x] P4 build + checks (`scripts/build.sh`, `scripts/check_rom.py`, E-018)
   - [x] A SeaBIOS: builds, all checks pass
   - [x] B EDK2 (MrChromebox): builds, all checks pass
-- [ ] P5 bring-up with the owner: first flash of variant A, then
-      `collect.sh` under coreboot to compare against the Lenovo captures.
+- [ ] P5 bring-up with the owner
+  - [x] first flash (B, early build): no video. Cause found: images lacked
+        FSP-M/FSP-S and the Picasso VBIOS (E-022). Fixed; checks extended.
+  - [ ] flash the fixed A, boot a BIOS-mode live USB, run `collect.sh`

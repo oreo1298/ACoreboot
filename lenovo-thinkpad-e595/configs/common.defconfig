@@ -7,3 +7,9 @@ CONFIG_LENOVO_E595_EC_FIRMWARE="@EC@"
 # CONFIG_CONSOLE_SERIAL is not set
 CONFIG_CONSOLE_CBMEM=y
 CONFIG_DEFAULT_CONSOLE_LOGLEVEL_7=y
+# The build uses AMD's blobs repository (PSP firmware, FSP, VBIOS;
+# DECISIONS E-005, E-022). Without USE_AMD_BLOBS coreboot leaves out FSP-M
+# and FSP-S (no memory init) and the VBIOS (no display).
+CONFIG_USE_AMD_BLOBS=y
+CONFIG_ADD_FSP_BINARIES=y
+CONFIG_VGA_BIOS=y
