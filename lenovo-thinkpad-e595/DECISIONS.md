@@ -390,3 +390,18 @@ of channel B (E-006), the EC bus (E-010).
 - Raising the limits to Lenovo's default (set 6) needs the EC queries 0x8B
   and 0x8C handled first, so that set 7 still applies when the EC asks.
 - THERMTRIP and PROCHOT stay as AMD sets them.
+
+## E-021 Display and payloads — H
+
+- coreboot runs AMD's generic Picasso VBIOS (`3rdparty/amd_blobs`), as the
+  Picasso reference boards do.
+- **A (SeaBIOS):** VGA text mode, which SeaBIOS uses directly. It is the
+  first-boot image: the simplest payload, no flash writes from the payload,
+  and a visible menu as soon as coreboot hands over. It boots BIOS-mode
+  media only (a live USB is fine), not a UEFI-only installed system.
+- **B (EDK2):** EDK2 needs a linear framebuffer, so the VBIOS sets VESA mode
+  0x118 (1024x768, 32 bpp; `FRAMEBUFFER_SET_VESA_MODE`, as google/zork
+  does). The first B build lacked it and would have shown nothing. EDK2
+  writes UEFI variables to SMMSTORE through SMM. It boots UEFI installs
+  (the owner's Linux boots through UEFI under the Lenovo BIOS: BGRT/UEFI
+  ACPI tables present).

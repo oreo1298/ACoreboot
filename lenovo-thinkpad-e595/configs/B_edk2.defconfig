@@ -4,3 +4,8 @@
 CONFIG_PAYLOAD_EDK2=y
 CONFIG_EDK2_REPO_MRCHROMEBOX=y
 CONFIG_SMMSTORE=y
+# EDK2 draws on a linear framebuffer. coreboot runs the AMD VBIOS and has it
+# set a VESA graphics mode (as google/zork does); without this coreboot
+# leaves VGA text mode and EDK2 has no display.
+CONFIG_FRAMEBUFFER_SET_VESA_MODE=y
+CONFIG_VBE_LINEAR_FRAMEBUFFER=y
